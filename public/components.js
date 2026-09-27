@@ -15,7 +15,7 @@ Each component renders once from its attributes + inner content.
     <mq-team-member name="Name" role="Role" img="path.png" shape="1"> text on the back (optional) </mq-team-member>
     <mq-nav></mq-nav>   (links: NAV_LINKS below)
     <mq-nav-toggle controls="nav-links"></mq-nav-toggle>
-    <mq-event-card img date location category heading link link-label> text </mq-event-card>
+    <mq-event-card img date location category heading link link-label morph> text </mq-event-card>
     <mq-event-filter for="grid-id"></mq-event-filter>
     <mq-countdown until="2026-10-31T19:00:00+01:00" end="…"></mq-countdown>
     <mq-share url="…" title-text="…" text="…" label="Teilen"></mq-share>
@@ -389,7 +389,7 @@ class MqEventCard extends MqElement {
 
         return `
             <article class="event-card">
-                <div class="event-media">
+                <div class="event-media"${this.getAttribute("morph") ? ` data-morph="${this.attr("morph")}"` : ""}>
                     <img class="event-image" src="${this.attr("img")}" alt="${this.attr("alt")}" loading="lazy">
                     ${category ? `<span class="event-category">${escapeHtml(category)}</span>` : ""}
                 </div>

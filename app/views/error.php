@@ -20,5 +20,6 @@ view('partials/head', ['title' => 'Fehler']);
     </div>
 </section>
 
+<?php view('partials/scripts'); ?>
 </body>
 </html>

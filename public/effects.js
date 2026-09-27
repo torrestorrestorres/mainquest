@@ -1,9 +1,9 @@
 /*
 
 Page-wide effects that are not components.
-Activated via data attributes in index.html:
+Activated via data attributes:
 
-    <nav data-sticky>   -> nav sticks to the top, hides on scroll down, shows on scroll up
+    <nav data-sticky>        -> nav sticks to the top, hides on scroll down, shows on scroll up
 
 */
 
@@ -56,3 +56,4 @@ const initStickyNav = (nav) => {
 };
 
 document.querySelectorAll("nav[data-sticky]").forEach(initStickyNav);
+

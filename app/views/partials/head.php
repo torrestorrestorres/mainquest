@@ -38,8 +38,11 @@ $canonical = absolute_url(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH
 
     <link rel="stylesheet" href="<?= asset('design.css') ?>">
     <link rel="stylesheet" href="<?= asset('styles.css') ?>">
-    <script src="<?= asset('components.js') ?>" defer></script>
-    <script src="<?= asset('effects.js') ?>" defer></script>
+    <!-- first paint waits until the components are rendered (scripts at the end of the page, see partials/scripts):
+         no flash of empty components + page transitions capture the finished page -->
+    <link rel="expect" href="#page-ready" blocking="render">
+    <!-- tiny + blocking: its "pagereveal" listener has to exist before the first paint -->
+    <script src="<?= asset('transitions.js') ?>"></script>
 </head>
 <body>
 

@@ -9,6 +9,6 @@ $upcoming = event_is_upcoming($event);
     img="<?= e(event_cover($event)) ?>" alt="<?= e($event['cover_alt']) ?>"
     date="<?= e(substr($event['starts_at'], 0, 10)) ?>" location="<?= e($event['location']) ?>"
     category="<?= e($event['category']) ?>" heading="<?= e($event['title']) ?>"
-    link="<?= e(event_url($event)) ?>" link-label="<?= $upcoming ? 'Mehr erfahren' : 'Zum Recap' ?>">
+    link="<?= e(event_url($event)) ?>" morph="<?= e($event['slug']) ?>" link-label="<?= $upcoming ? 'Mehr erfahren' : 'Zum Recap' ?>">
     <?= e($event['teaser']) ?>
 </mq-event-card>

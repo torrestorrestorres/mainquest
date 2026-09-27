@@ -24,5 +24,5 @@ if (!$event) {
             <span class="button-icon" aria-hidden="true">→</span>
         </a>
     </div>
-    <img class="split-image" src="<?= e(event_cover($event)) ?>" alt="<?= e($event['cover_alt']) ?>" loading="lazy">
+    <img class="split-image" data-morph="<?= e($event['slug']) ?>" src="<?= e(event_cover($event)) ?>" alt="<?= e($event['cover_alt']) ?>" loading="lazy">
 </section>

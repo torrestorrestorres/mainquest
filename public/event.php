@@ -21,7 +21,7 @@ view('partials/head', [
 $mapsUrl = event_maps_url($event);
 ?>
 
-<section id="hero" class="hero--compact"<?= $cover ? " style=\"--hero-image: url('{$cover}')\"" : '' ?>>
+<section id="hero" class="hero--compact" data-morph="<?= e($event['slug']) ?>"<?= $cover ? " style=\"--hero-image: url('{$cover}')\"" : '' ?>>
     <div class="hero-content">
         <mq-label variant="light"><?= $event['is_published'] ? ($upcoming ? 'Next Quest' : 'Recap') : 'Entwurf · nur für eingeloggte Benutzer sichtbar' ?></mq-label>
         <h1 class="heading-xl"><?= e($event['title']) ?></h1>

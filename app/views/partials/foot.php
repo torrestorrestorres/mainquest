@@ -15,5 +15,6 @@
     </nav>
 </footer>
 
+<?php view('partials/scripts'); ?>
 </body>
 </html>

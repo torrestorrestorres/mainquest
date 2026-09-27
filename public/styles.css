@@ -1643,6 +1643,55 @@ button.button {
     opacity: 0.7;
 }
 
+/* ========== Page transitions ========== */
+
+/* only for users who allow motion - with "reduce motion" pages simply switch.
+   Browsers without support (e.g. Firefox) also just switch. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+/* the nav is its own layer: it stays in place instead of fading with the page */
+.main-nav {
+    view-transition-name: site-nav;
+}
+
+::view-transition-old(root) {
+    animation: page-out var(--page-transition-duration) var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+    animation: page-in var(--page-transition-duration) var(--ease-out) both;
+}
+
+@keyframes page-out {
+    to {
+        opacity: 0;
+        transform: translateY(calc(var(--page-transition-offset) * -1));
+    }
+}
+
+@keyframes page-in {
+    from {
+        opacity: 0;
+        transform: translateY(var(--page-transition-offset));
+    }
+}
+
+/* event image grows into the detail hero (name set in effects.js) */
+::view-transition-group(event-morph) {
+    animation-duration: var(--page-morph-duration);
+    animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(event-morph),
+::view-transition-new(event-morph) {
+    height: 100%;
+    object-fit: cover;
+}
+
 /* ========== Reduced motion ========== */
 
 /* users who turned off animations in their OS: everything is shown immediately */
