@@ -35,6 +35,7 @@ require APP_PATH . '/images.php';
 require APP_PATH . '/settings.php';
 require APP_PATH . '/contact.php';
 require APP_PATH . '/content.php';
+require APP_PATH . '/seo.php';
 
 function config(string $key): mixed
 {

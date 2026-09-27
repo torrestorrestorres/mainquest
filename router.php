@@ -24,6 +24,13 @@ if (preg_match('#^/events/?$#', $path)) {
 } elseif (preg_match('#^/events/([a-z0-9-]+)/?$#', $path, $match)) {
     $_GET['slug'] = $match[1];
     $script = '/event.php';
+} elseif (preg_match('#^/events/([a-z0-9-]+)/kalender\.ics$#', $path, $match)) {
+    $_GET['slug'] = $match[1];
+    $script = '/event-ics.php';
+} elseif ($path === '/sitemap.xml') {
+    $script = '/sitemap.php';
+} elseif ($path === '/robots.txt') {
+    $script = '/robots.php';
 } elseif (preg_match('#^/kontakt/?$#', $path)) {
     $script = '/kontakt.php';
 } elseif (preg_match('#^/(impressum|datenschutz)/?$#', $path, $match)) {

@@ -9,13 +9,16 @@ $images = event_images((int) $event['id']);
 $moreEvents = events_past(3, (int) $event['id']);
 $cover = css_url(event_cover($event));
 
-$meta = array_filter([format_date($event['starts_at']), $event['location'], $event['category']]);
+$time = date('H:i', event_start($event));
+$meta = array_filter([format_date($event['starts_at']), $time !== '00:00' ? "{$time} Uhr" : null, $event['location'], $event['category']]);
 
 view('partials/head', [
     'title' => $event['title'],
     'description' => $event['teaser'],
     'image' => event_cover($event),
+    'structured' => $event['is_published'] ? event_data($event) : null,
 ]);
+$mapsUrl = event_maps_url($event);
 ?>
 
 <section id="hero" class="hero--compact"<?= $cover ? " style=\"--hero-image: url('{$cover}')\"" : '' ?>>
@@ -34,6 +37,29 @@ view('partials/head', [
         <a class="button" href="<?= e($event['recap_url']) ?>" target="_blank" rel="noopener">
             <span class="button-label">Aftermovie ansehen</span>
             <span class="button-icon" aria-hidden="true">→</span>
+        </a>
+<?php endif; ?>
+    </div>
+</section>
+
+<section class="event-actions" aria-label="Aktionen">
+<?php if ($upcoming): ?>
+    <div class="event-countdown">
+        <span class="event-countdown-label">Noch</span>
+        <mq-countdown until="<?= e(date('c', event_start($event))) ?>" end="<?= e(date('c', event_end($event))) ?>"
+                      label="Zeit bis zum Event"></mq-countdown>
+    </div>
+<?php endif; ?>
+    <div class="event-action-links">
+<?php if ($upcoming): ?>
+        <a class="link-arrow link-arrow--small dashed-line" href="<?= e(event_url($event)) ?>/kalender.ics" download>
+            <span aria-hidden="true">→</span> Zum Kalender hinzufügen
+        </a>
+<?php endif; ?>
+        <mq-share url="<?= e(absolute_url(event_url($event))) ?>" title-text="<?= e($event['title']) ?>" text="<?= e($event['teaser']) ?>"></mq-share>
+<?php if ($mapsUrl): ?>
+        <a class="link-arrow link-arrow--small dashed-line" href="<?= e($mapsUrl) ?>" target="_blank" rel="noopener">
+            <span aria-hidden="true">→</span> <?= $upcoming ? 'Route planen' : 'Auf der Karte' ?>
         </a>
 <?php endif; ?>
     </div>

@@ -17,6 +17,8 @@ Each component renders once from its attributes + inner content.
     <mq-nav-toggle controls="nav-links"></mq-nav-toggle>
     <mq-event-card img date location category heading link link-label> text </mq-event-card>
     <mq-event-filter for="grid-id"></mq-event-filter>
+    <mq-countdown until="2026-10-31T19:00:00+01:00" end="…"></mq-countdown>
+    <mq-share url="…" title-text="…" text="…" label="Teilen"></mq-share>
 
 */
 
@@ -453,6 +455,96 @@ class MqEventFilter extends MqElement {
     }
 }
 
+/* Countdown to an event: "34 Tage 05 Std 12 Min" (seconds on the last day).
+   until = start (ISO with time zone), end = optional end -> "Die Quest läuft!" in between, hidden afterwards. */
+class MqCountdown extends MqElement {
+    #timer = null;
+
+    render() {
+        return `<span class="countdown" role="timer" aria-label="${this.attr("label", "Countdown")}"></span>`;
+    }
+
+    afterRender() {
+        this.#update();
+        this.#timer = setInterval(() => this.#update(), 1000);
+    }
+
+    disconnectedCallback() {
+        clearInterval(this.#timer);
+    }
+
+    #update() {
+        const now = Date.now();
+        const start = Date.parse(this.getAttribute("until"));
+        const end = Date.parse(this.getAttribute("end") ?? "") || start;
+        const output = this.querySelector(".countdown");
+
+        if (Number.isNaN(start) || now > end) {
+            this.hidden = true;
+            clearInterval(this.#timer);
+            return;
+        }
+        if (now >= start) {
+            output.innerHTML = `<span class="countdown-live">Die Quest läuft!</span>`;
+            return;
+        }
+
+        const seconds = Math.floor((start - now) / 1000);
+        const days = Math.floor(seconds / 86400);
+        const parts = [
+            [days, days === 1 ? "Tag" : "Tage"],
+            [Math.floor(seconds / 3600) % 24, "Std"],
+            [Math.floor(seconds / 60) % 60, "Min"],
+        ];
+        if (days === 0) parts.push([seconds % 60, "Sek"]);
+
+        output.innerHTML = parts.map(([value, unit]) => `
+            <span class="countdown-part">
+                <span class="countdown-value">${String(value).padStart(2, "0")}</span>
+                <span class="countdown-unit">${unit}</span>
+            </span>`).join("");
+    }
+}
+
+/* Share button: native share sheet on phones (WhatsApp, Instagram …), otherwise copies the link */
+class MqShare extends MqElement {
+    render() {
+        return `
+            <button class="link-arrow link-arrow--small dashed-line share-button" type="button">
+                <span aria-hidden="true">→</span> <span class="share-label">${this.attr("label", "Teilen")}</span>
+            </button>
+        `;
+    }
+
+    afterRender() {
+        const button = this.querySelector("button");
+        const label = this.querySelector(".share-label");
+        const data = {
+            title: this.getAttribute("title-text") ?? document.title,
+            text: this.getAttribute("text") ?? "",
+            url: this.getAttribute("url") ?? location.href,
+        };
+
+        button.addEventListener("click", async () => {
+            if (navigator.share) {
+                try {
+                    await navigator.share(data);
+                } catch {
+                    // closed the share sheet - nothing to do
+                }
+                return;
+            }
+            try {
+                await navigator.clipboard.writeText(data.url);
+                label.textContent = "Link kopiert ✓";
+            } catch {
+                label.textContent = data.url;
+            }
+            setTimeout(() => { label.textContent = this.getAttribute("label") ?? "Teilen"; }, 2500);
+        });
+    }
+}
+
 /* Burger button: toggles .is-open on the surrounding <nav> */
 class MqNavToggle extends MqElement {
     render() {
@@ -492,3 +584,5 @@ customElements.define("mq-nav-toggle", MqNavToggle);
 customElements.define("mq-nav", MqNav);
 customElements.define("mq-event-card", MqEventCard);
 customElements.define("mq-event-filter", MqEventFilter);
+customElements.define("mq-countdown", MqCountdown);
+customElements.define("mq-share", MqShare);

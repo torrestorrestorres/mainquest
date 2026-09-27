@@ -7,7 +7,7 @@ $partners = content_list('partners', true);
 $faqItems = content_list('faq_items', true);
 $team = content_list('team_members', true);
 
-view('partials/head', ['title' => '']);
+view('partials/head', ['title' => '', 'structured' => organization_data()]);
 ?>
 
 <section id="hero">

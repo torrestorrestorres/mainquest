@@ -16,6 +16,8 @@ if (!$event) {
             <?= $event['location'] !== '' ? '· ' . e($event['location']) : '' ?>
         </p>
         <h2 class="heading-l"><?= e($event['title']) ?></h2>
+        <mq-countdown class="countdown--small" until="<?= e(date('c', event_start($event))) ?>"
+                      end="<?= e(date('c', event_end($event))) ?>" label="Zeit bis zum Event"></mq-countdown>
         <p class="split-text"><?= e($event['teaser']) ?></p>
         <a class="button" href="<?= e(event_url($event)) ?>">
             <span class="button-label">Mehr erfahren</span>

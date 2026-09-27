@@ -16,7 +16,7 @@ if ($id && !$event) {
 
 $errors = [];
 $input = $event ?? [
-    'title' => '', 'slug' => '', 'category' => '', 'location' => '', 'starts_at' => '',
+    'title' => '', 'slug' => '', 'category' => '', 'location' => '', 'address' => '', 'starts_at' => '', 'ends_at' => null,
     'teaser' => '', 'body' => '', 'cover_image' => null, 'cover_alt' => '',
     'recap_url' => '', 'ticket_url' => '', 'is_published' => 0,
 ];
@@ -36,12 +36,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // ---------- read + check the form ----------
     $date = trim($_POST['date'] ?? '');
     $time = trim($_POST['time'] ?? '') ?: '00:00';
+    // end (optional): only a time = same day, or the next day if it is before the start (e.g. 19:00 - 02:00)
+    $endDate = trim($_POST['end_date'] ?? '');
+    $endTime = trim($_POST['end_time'] ?? '');
+    $endsAt = null;
+    if ($endDate !== '' || $endTime !== '') {
+        $endsAt = ($endDate ?: $date) . ' ' . ($endTime ?: '23:59');
+        if ($endDate === '' && strtotime($endsAt) <= strtotime("{$date} {$time}")) {
+            $endsAt = date('Y-m-d', strtotime("{$date} +1 day")) . " {$endTime}";
+        }
+    }
     $input = array_merge($input, [
         'title' => trim($_POST['title'] ?? ''),
         'slug' => slugify(trim($_POST['slug'] ?? '') ?: trim($_POST['title'] ?? '')),
         'category' => trim($_POST['category'] ?? ''),
         'location' => trim($_POST['location'] ?? ''),
+        'address' => trim($_POST['address'] ?? ''),
         'starts_at' => "{$date} {$time}",
+        'ends_at' => $endsAt,
         'teaser' => trim($_POST['teaser'] ?? ''),
         'body' => trim($_POST['body'] ?? ''),
         'cover_alt' => trim($_POST['cover_alt'] ?? ''),
@@ -56,8 +68,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!DateTime::createFromFormat('!Y-m-d H:i', $input['starts_at'])) {
         $errors[] = 'Bitte gib ein gültiges Datum an.';
     }
+    if ($endsAt && (!DateTime::createFromFormat('!Y-m-d H:i', $endsAt) || strtotime($endsAt) <= strtotime($input['starts_at']))) {
+        $errors[] = 'Das Ende muss nach dem Beginn liegen.';
+    }
     if ($input['slug'] === '') {
-        $errors[] = 'Die Adresse (Slug) darf nicht leer sein.';
+        $errors[] = 'Der Link (Slug) darf nicht leer sein.';
     }
     foreach (['recap_url' => 'Recap-Link', 'ticket_url' => 'Ticket-Link'] as $field => $label) {
         if ($input[$field] !== '' && !is_http_url($input[$field])) {
@@ -113,6 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $images = $event ? event_images((int) $event['id']) : [];
 [$dateValue, $timeValue] = array_pad(explode(' ', (string) $input['starts_at']), 2, '');
+[$endDateValue, $endTimeValue] = array_pad(explode(' ', (string) ($input['ends_at'] ?? '')), 2, '');
 $title = $event ? $event['title'] : 'Neues Event';
 
 view('admin/head', ['title' => $title, 'user' => $user, 'section' => 'events']);
@@ -145,7 +161,15 @@ view('admin/head', ['title' => $title, 'user' => $user, 'section' => 'events']);
             </label>
         </div>
         <div class="field-row">
-            <label class="field">Ort
+            <label class="field">Ende – Datum <small>(optional, nur bei mehrtägigen Events)</small>
+                <input type="date" name="end_date" value="<?= e($endDateValue !== $dateValue ? $endDateValue : '') ?>">
+            </label>
+            <label class="field">Ende – Uhrzeit <small>(optional, z. B. 02:00. Leer = <?= EVENT_DEFAULT_HOURS ?> Std. Dauer)</small>
+                <input type="time" name="end_time" value="<?= e($endTimeValue) ?>">
+            </label>
+        </div>
+        <div class="field-row">
+            <label class="field">Ort <small>(kurz, z. B. „Köln“ – auf Karten und Detailseite)</small>
                 <input type="text" name="location" value="<?= e($input['location']) ?>" maxlength="80">
             </label>
             <label class="field">Kategorie <small>(wird zum Filter auf der Events-Seite)</small>
@@ -157,7 +181,10 @@ view('admin/head', ['title' => $title, 'user' => $user, 'section' => 'events']);
                 </datalist>
             </label>
         </div>
-        <label class="field">Adresse <small>(leer lassen = automatisch aus dem Titel)</small>
+        <label class="field">Adresse <small>(optional: Location, Straße, PLZ Ort – für Google Maps und die Google-Suche)</small>
+            <input type="text" name="address" value="<?= e($input['address'] ?? '') ?>" maxlength="200" placeholder="z. B. Lanxess Arena, Willy-Brandt-Platz 3, 50679 Köln">
+        </label>
+        <label class="field">Link <small>(leer lassen = automatisch aus dem Titel)</small>
             <span class="input-prefix"><span>/events/</span><input type="text" name="slug" value="<?= e($input['slug']) ?>" pattern="[a-z0-9\-]*" maxlength="120"></span>
         </label>
         <label class="checkbox">

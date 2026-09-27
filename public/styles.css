@@ -65,7 +65,7 @@ strong {
 
 /* hide components until components.js has rendered them */
 :is(mq-label, mq-marquee, mq-carousel, mq-stat, mq-faq-item, mq-team-member,
-    mq-nav, mq-nav-toggle, mq-event-card, mq-event-filter):not(:defined) {
+    mq-nav, mq-nav-toggle, mq-event-card, mq-event-filter, mq-countdown, mq-share):not(:defined) {
     visibility: hidden;
 }
 
@@ -1244,6 +1244,80 @@ mq-event-card:not(.is-visible) .event-card {
     container-type: inline-size;
 }
 
+/* actions below the hero: countdown, calendar, share, map */
+.event-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-l) var(--space-xl);
+    padding-inline: var(--gutter);
+}
+
+.event-countdown {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-m);
+}
+
+.event-countdown-label {
+    font-size: var(--font-size-lead);
+}
+
+.event-action-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-xl);
+}
+
+/* ========== Countdown (mq-countdown) ========== */
+
+.countdown {
+    display: flex;
+    gap: var(--space-m);
+}
+
+.countdown-part {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.countdown-value {
+    font-size: var(--font-size-big);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.countdown-unit {
+    font-size: var(--font-size-small);
+    opacity: 0.7;
+}
+
+.countdown-live {
+    color: var(--text-color-accent);
+    font-size: var(--font-size-large);
+    font-weight: var(--font-weight-semibold);
+}
+
+.countdown--small .countdown-value {
+    font-size: var(--font-size-large);
+}
+
+/* ========== Share (mq-share) ========== */
+
+button.link-arrow {
+    padding: 0 0 var(--space-xs);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: var(--font-size-text);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+}
+
 /* ========== Sub pages: call to action ========== */
 
 .cta {
@@ -1675,5 +1749,19 @@ button.button {
     .hero-footer {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    /* countdown fits next to "Noch" on small phones */
+    .event-countdown {
+        flex-wrap: wrap;
+        gap: var(--space-s);
+    }
+
+    .countdown {
+        gap: var(--space-s);
+    }
+
+    .countdown-value {
+        font-size: var(--font-size-title);
     }
 }

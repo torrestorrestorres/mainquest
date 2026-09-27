@@ -102,8 +102,11 @@ function event_unique_slug(string $slug, ?int $ignoreId = null): string
     }
 }
 
-const EVENT_FIELDS = ['slug', 'title', 'category', 'location', 'starts_at', 'teaser', 'body',
+const EVENT_FIELDS = ['slug', 'title', 'category', 'location', 'address', 'starts_at', 'ends_at', 'teaser', 'body',
     'cover_alt', 'recap_url', 'ticket_url', 'is_published'];
+
+/* events without an end get this duration (calendar file, Google) */
+const EVENT_DEFAULT_HOURS = 4;
 
 /* Inserts or updates an event (only the fields above), returns its id */
 function event_save(array $data, ?int $id = null): int
@@ -158,6 +161,34 @@ function event_image_remove(int $eventId, int $imageId): ?string
 function event_upload_folder(int $id): string
 {
     return "events/{$id}";
+}
+
+/* No start time (00:00) and no end -> all-day event (calendar, Google) */
+function event_is_all_day(array $event): bool
+{
+    return date('H:i', event_start($event)) === '00:00' && empty($event['ends_at']);
+}
+
+/* Start / end as timestamps (end = start + EVENT_DEFAULT_HOURS if not set) */
+function event_start(array $event): int
+{
+    return strtotime($event['starts_at']);
+}
+
+function event_end(array $event): int
+{
+    if (!empty($event['ends_at'])) {
+        return strtotime($event['ends_at']);
+    }
+    // all-day events last until midnight, others EVENT_DEFAULT_HOURS
+    return event_is_all_day($event) ? strtotime('+1 day', event_start($event)) : event_start($event) + EVENT_DEFAULT_HOURS * 3600;
+}
+
+/* Google Maps search for the address (or at least the city) */
+function event_maps_url(array $event): ?string
+{
+    $query = trim(($event['address'] ?? '') ?: $event['location']);
+    return $query !== '' ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($query) : null;
 }
 
 /* Cover image, or a default one if the event has none yet */
