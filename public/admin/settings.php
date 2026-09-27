@@ -1,5 +1,5 @@
 <?php
-/* Site settings (admins only): contact e-mails + social media links */
+/* Site settings (admins only): contact e-mails, social media links, error log */
 require __DIR__ . '/../../app/bootstrap.php';
 
 $user = require_admin();
@@ -10,6 +10,13 @@ foreach (array_keys(SOCIAL_NETWORKS) as $network) {
     $fields[] = "social_{$network}";
 }
 $values = array_combine($fields, array_map(fn($field) => setting($field), $fields));
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'clear_log') {
+    verify_csrf();
+    @unlink(error_log_path());
+    flash('success', 'Fehlerprotokoll geleert.');
+    redirect('/admin/settings.php');
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -76,5 +83,26 @@ view('admin/head', ['title' => 'Einstellungen', 'user' => $user, 'section' => 's
         <button class="btn btn--primary" type="submit">Speichern</button>
     </div>
 </form>
+
+<?php $logEntries = error_log_entries(); ?>
+<section class="admin-card">
+    <h2>Fehlerprotokoll <small class="muted">(die letzten <?= count($logEntries) ?> Einträge, Details in data/error.log)</small></h2>
+<?php if (!$logEntries): ?>
+    <p class="muted">Keine Fehler protokolliert. 👍</p>
+<?php else: ?>
+    <ul class="error-log">
+<?php foreach ($logEntries as $entry): ?>
+        <li>
+            <span class="muted small"><?= e($entry['time']) ?> · <?= e($entry['request']) ?></span>
+            <code><?= e($entry['message']) ?></code>
+        </li>
+<?php endforeach; ?>
+    </ul>
+    <form method="post" data-confirm="Fehlerprotokoll wirklich leeren?">
+        <?= csrf_field() ?>
+        <button class="btn btn--small" type="submit" name="action" value="clear_log">Protokoll leeren</button>
+    </form>
+<?php endif; ?>
+</section>
 
 <?php view('admin/foot'); ?>

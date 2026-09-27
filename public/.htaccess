@@ -3,6 +3,8 @@
 Options -Indexes -MultiViews
 DirectoryIndex index.php
 ErrorDocument 404 /404.php
+# PHP errors are handled by app/errors.php, this is only for when PHP itself fails
+ErrorDocument 500 /500.html
 
 RewriteEngine On
 RewriteBase /

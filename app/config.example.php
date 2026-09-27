@@ -30,6 +30,9 @@ return [
     // secret for signing (spam protection of the contact form). Long random string, never share.
     'app_secret' => '',
 
+    // gets a mail when the website has an error (max. one per hour). Empty = only data/error.log
+    'error_mail' => '',
+
     // logout after this many hours without activity
     'session_idle_hours' => 8,
 
