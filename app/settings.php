@@ -21,6 +21,14 @@ function setting(string $key, string $default = ''): string
     return ($settings[$key] ?? '') !== '' ? $settings[$key] : $default;
 }
 
+/* Raw value: null if never saved, '' if saved empty (unlike setting(), which falls back to the default) */
+function setting_value(string $key): ?string
+{
+    static $settings = null;
+    $settings ??= db()->query('SELECT key, value FROM settings')->fetchAll(PDO::FETCH_KEY_PAIR);
+    return $settings[$key] ?? null;
+}
+
 function settings_save(array $values): void
 {
     $statement = db()->prepare('INSERT INTO settings (key, value) VALUES (?, ?)

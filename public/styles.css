@@ -409,6 +409,10 @@ mq-nav-toggle {
     font-size: var(--font-size-lead);
 }
 
+.logo-and-text .highlighted {
+    font-weight: var(--font-weight-semibold);
+}
+
 .scrolling-partner-img-display {
     flex: 1 1 var(--marquee-min-width);
     min-width: 0;

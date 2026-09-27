@@ -33,6 +33,10 @@ Unter `/admin/` werden Events gepflegt (Texte, Datum, Titelbild, Galerie). Bilde
 
 **FAQ / Partner:** Fragen und Logos der Startseite, sortierbar und ausblendbar. Logos werden auf max. 240 × 100 px angezeigt, weiße Hintergründe automatisch ausgeblendet.
 
+**Startseite:** alle Texte der Startseite (Hero, Partner-Zeile, „Was ist MainQuest?“, Zahlen, Überschriften). `*Wort*` = braun hervorgehoben. Felder und Standardtexte stehen in `app/home.php`.
+
+**Fehler:** werden in `data/error.log` protokolliert (Admin → Einstellungen → Fehlerprotokoll). Mit `error_mail` in der `config.php` kommt zusätzlich eine Mail (max. eine pro Stunde).
+
 **Seiten:** Impressum und Datenschutz (`/impressum`, `/datenschutz`, verlinkt im Footer). Einfache Formatierung: `## Überschrift`, `- Aufzählung`, Leerzeile = Absatz, Links und E-Mails werden klickbar.
 
 Entwürfe sind nur für eingeloggte Benutzer sichtbar (Vorschau).

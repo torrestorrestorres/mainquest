@@ -30,6 +30,7 @@ $navItem = fn(string $key, string $href, string $label, int $count = 0) => sprin
 <?php if ($user): ?>
     <nav class="admin-nav" aria-label="Admin">
         <?= $navItem('events', '/admin/', 'Events') ?>
+        <?= $navItem('home', '/admin/home.php', 'Startseite') ?>
         <?= $navItem('messages', '/admin/messages.php', 'Anfragen', contact_messages_count('new')) ?>
         <?= $navItem('team', '/admin/team.php', 'Team') ?>
         <?= $navItem('faq', '/admin/faq.php', 'FAQ') ?>
