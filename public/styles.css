@@ -937,7 +937,7 @@ mq-team-member.is-flipped .team-face {
     overflow: hidden;
 }
 
-/* flip indicator, turns with the card */
+/* flip indicator, turns on hover (independent of the flip state) */
 .team-flip-hint {
     position: absolute;
     right: var(--team-hint-offset);
@@ -950,17 +950,13 @@ mq-team-member.is-flipped .team-face {
     background: var(--text-color-accent);
     color: var(--text-color-light);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-    transition: transform var(--team-flip-duration) var(--ease-out);
+    transition: transform var(--transition-slow);
 }
 
 @media (hover: hover) {
     button.team-flip:hover .team-flip-hint {
-        transform: scale(1.1);
+        transform: rotate(var(--team-hint-hover-rotation)) scale(1.1);
     }
-}
-
-mq-team-member.is-flipped .team-flip-hint {
-    transform: rotate(-180deg);
 }
 
 /* the flip icon wiggles once after the tilt-in: shows that the card can be turned */

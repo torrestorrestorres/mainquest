@@ -162,6 +162,7 @@ Font sizes use clamp(min, fluid, max):
     --team-glow-size: 24px;
     --team-flip-duration: 700ms;
     --team-hint-wiggle-angle: 18deg;
+    --team-hint-hover-rotation: 180deg;
     --team-back-background: var(--background-dark);
     --team-back-padding: 18%;
     --team-hint-size: 40px;
