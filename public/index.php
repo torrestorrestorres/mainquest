@@ -3,6 +3,9 @@
 require __DIR__ . '/../app/bootstrap.php';
 
 $next = event_next();
+$partners = content_list('partners', true);
+$faqItems = content_list('faq_items', true);
+$team = content_list('team_members', true);
 
 view('partials/head', ['title' => '']);
 ?>
@@ -34,10 +37,13 @@ view('partials/head', ['title' => '']);
     </div>
     <div class="scrolling-partner-img-display">
         <mq-marquee duration="30s">
-            <img src="/imgs/partners/holy.png" alt="HOLY" width="165" height="45">
-            <img src="/imgs/partners/xperion.png" alt="xperion" width="231" height="85">
-            <img src="/imgs/partners/logi.png" alt="Logitech G" width="182" height="102">
-            <img src="/imgs/partners/SK-Gaming-cropped.png" alt="SK Gaming" width="220" height="45">
+<?php foreach ($partners as $partner): ?>
+<?php if ($partner['url']): ?>
+            <a href="<?= e($partner['url']) ?>" target="_blank" rel="noopener"><img src="<?= e($partner['logo']) ?>" alt="<?= e($partner['name']) ?>"></a>
+<?php else: ?>
+            <img src="<?= e($partner['logo']) ?>" alt="<?= e($partner['name']) ?>">
+<?php endif; ?>
+<?php endforeach; ?>
         </mq-marquee>
     </div>
 </section>
@@ -90,21 +96,9 @@ view('partials/head', ['title' => '']);
             Dinge in denen wir<br> gut sind
         </h2>
         <div class="accordion">
-            <mq-faq-item heading="Bevor deine Quest beginnt">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
-            </mq-faq-item>
-            <mq-faq-item heading="Alles, was du wissen musst" >
-                Content-Creation auf dich und dein Content angepasst.
-            </mq-faq-item>
-            <mq-faq-item heading="Noch Fragen? Hier entlang.">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-            </mq-faq-item>
-            <mq-faq-item heading="Dein Guide zur nächsten Quest">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Curabitur pretium tincidunt lacus, nulla gravida orci a odio.
-            </mq-faq-item>
-            <mq-faq-item heading="Deine Fragen. Unsere Antworten.">
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio praesent libero, sed cursus ante dapibus diam. Sed nisi nulla quis sem at nibh elementum imperdiet.
-            </mq-faq-item>
+<?php foreach ($faqItems as $item): ?>
+            <mq-faq-item heading="<?= e($item['question']) ?>"><?= paragraphs($item['answer']) ?></mq-faq-item>
+<?php endforeach; ?>
         </div>
     </div>
     <img class="faq-image" src="/imgs/vibes/accordionParty.png" alt="Feiernde Menschen auf einem Event" width="720" height="865" loading="lazy">
@@ -112,23 +106,11 @@ view('partials/head', ['title' => '']);
 
 <section id="team">
     <h2 class="heading-xl highlighted">Grüzi vom Team</h2>
-    <!-- TODO: real texts for the back of the cards -->
     <div class="team-grid">
-        <mq-team-member name="Finja" role="Chief Executive Officer" img="/imgs/team/finja.png">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt.
-        </mq-team-member>
-        <mq-team-member name="Marius" role="Chief Operating Officer" img="/imgs/team/marius.png">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam.
-        </mq-team-member>
-        <mq-team-member name="Merlin" role="Chief Finance Officer" img="/imgs/team/merlin.png">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Duis aute irure dolor.
-        </mq-team-member>
-        <mq-team-member name="Julian" role="Concept &amp; Creative Support" img="/imgs/team/julian.png">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Excepteur sint occaecat.
-        </mq-team-member>
-        <mq-team-member name="Björn" role="Creative Designer" img="/imgs/team/bjoern.png">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer nec odio praesent.
-        </mq-team-member>
+<?php foreach ($team as $member): ?>
+        <mq-team-member name="<?= e($member['name']) ?>" role="<?= e($member['role']) ?>"
+            img="<?= e($member['image']) ?>" alt="<?= e($member['image_alt']) ?>"<?= $member['shape'] !== '' ? ' shape="' . e($member['shape']) . '"' : '' ?>><?= e($member['back_text']) ?></mq-team-member>
+<?php endforeach; ?>
     </div>
 </section>
 

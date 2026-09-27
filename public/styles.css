@@ -437,9 +437,18 @@ mq-marquee {
     animation: marquee var(--marquee-duration) linear infinite;
 }
 
-/* removes white logo backgrounds on light sections */
+/* removes white logo backgrounds on light sections; uploaded logos are limited in size */
 .marquee-group img {
+    width: auto;
+    height: auto;
+    max-width: var(--marquee-logo-max-width);
+    max-height: var(--marquee-logo-max-height);
     mix-blend-mode: multiply;
+}
+
+.marquee-group a {
+    display: block;
+    flex-shrink: 0;
 }
 
 mq-marquee:hover .marquee-group {
@@ -890,6 +899,30 @@ button.team-flip:focus-visible {
 mq-team-member.is-flipped .team-flip-inner {
     transform: rotateY(180deg);
 }
+
+.team-face--front {
+    display: block;
+}
+
+/* uploaded photos can be big -> limited, cut-out PNGs keep their own (smaller) size */
+.team-image {
+    max-width: min(100%, var(--team-photo-max-width));
+}
+
+/* photos with a shape from the admin: same width, ratio + slanted outline of the shape.
+   clip-path sits on the photo, the glow (filter) one level above -> glow follows the shape */
+mq-team-member.team-shaped .team-image {
+    width: var(--team-photo-width);
+    aspect-ratio: var(--team-shape-ratio);
+    object-fit: cover;
+    clip-path: var(--team-shape);
+}
+
+mq-team-member.team-shaped .team-back-shape {
+    clip-path: var(--team-shape);
+}
+
+/* the shapes themselves (.team-shape-1 …) are in design.css, the admin uses them too */
 
 .team-face {
     backface-visibility: hidden;
@@ -1435,6 +1468,112 @@ button.button {
     font: inherit;
     font-size: var(--font-size-text);
     cursor: pointer;
+}
+
+/* ========== Sub pages: text pages (imprint, privacy policy) ========== */
+
+.hero--mini {
+    --hero-min-height: var(--hero-mini-min-height);
+}
+
+.text-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
+    padding-inline: var(--gutter);
+}
+
+.text-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+    max-width: var(--text-page-width);
+    font-weight: var(--font-weight-regular);
+    overflow-wrap: break-word;
+}
+
+.text-content h2 {
+    margin-top: var(--space-l);
+    font-size: var(--font-size-large);
+    line-height: var(--line-height-tight);
+}
+
+.text-content h3 {
+    margin-top: var(--space-s);
+    font-size: var(--font-size-lead);
+}
+
+.text-content ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding-left: var(--space-m);
+    list-style: disc;
+}
+
+.text-content a {
+    text-decoration: underline;
+    text-decoration-color: var(--text-color-accent);
+}
+
+.text-page-updated {
+    font-size: var(--font-size-xs);
+    opacity: 0.6;
+}
+
+/* ========== Footer ========== */
+
+.site-footer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xl);
+    padding: var(--space-3xl) var(--gutter) var(--space-l);
+    background: var(--background-dark);
+    color: var(--text-color-light);
+}
+
+.footer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xl);
+}
+
+.footer-logo img {
+    height: var(--nav-logo-height);
+    width: auto;
+}
+
+.footer-links,
+.footer-social,
+.footer-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s) var(--space-l);
+}
+
+.footer-social a {
+    color: var(--text-color-accent);
+}
+
+.site-footer a {
+    transition: opacity var(--transition);
+}
+
+.site-footer a:hover {
+    opacity: 0.7;
+}
+
+.footer-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-s);
+    padding-top: var(--space-l);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: var(--font-size-xs);
+    opacity: 0.8;
 }
 
 /* ========== Reduced motion ========== */

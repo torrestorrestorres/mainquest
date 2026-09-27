@@ -120,6 +120,8 @@ Font sizes use clamp(min, fluid, max):
     --marquee-gap: var(--space-2xl);
     --marquee-fade: var(--space-xl);
     --marquee-min-width: 360px;
+    --marquee-logo-max-width: 240px;
+    --marquee-logo-max-height: 100px;
 
     /* gallery carousel (cqi = % of section width, so the row is always wider than the screen) */
     --gallery-item-width: clamp(240px, 28.5cqi, 640px);
@@ -163,6 +165,9 @@ Font sizes use clamp(min, fluid, max):
     --team-flip-duration: 700ms;
     --team-hint-wiggle-angle: 18deg;
     --team-hint-hover-rotation: 180deg;
+    /* photos with a shape (admin) all get this width, cut-out PNGs keep their size up to the max */
+    --team-photo-width: 380px;
+    --team-photo-max-width: 440px;
     --team-back-background: var(--background-dark);
     --team-back-padding: 18%;
     --team-hint-size: 40px;
@@ -186,6 +191,10 @@ Font sizes use clamp(min, fluid, max):
     --event-reveal-duration: 600ms;
     --event-reveal-stagger: 100ms;
 
+    /* text pages (imprint, privacy policy) */
+    --hero-mini-min-height: 45svh;
+    --text-page-width: 760px;
+
     /* event detail page */
     --event-body-width: 760px;
 }
@@ -193,3 +202,10 @@ Font sizes use clamp(min, fluid, max):
 .highlighted{
     color: var(--text-color-accent);
 }
+
+/* Slanted shapes for team photos (chosen in the admin). Also used by the admin shape picker. */
+.team-shape-1 { --team-shape: polygon(23% 9%, 88% 0%, 100% 22%, 92% 86%, 0% 100%, 0% 32%); --team-shape-ratio: 384 / 446; }
+.team-shape-2 { --team-shape: polygon(11% 1%, 100% 0%, 88% 100%, 0% 100%); --team-shape-ratio: 431 / 409; }
+.team-shape-3 { --team-shape: polygon(0% 0%, 91% 12%, 100% 40%, 94% 88%, 9% 100%, 3% 52%); --team-shape-ratio: 275 / 425; }
+.team-shape-4 { --team-shape: polygon(12% 18%, 100% 0%, 90% 42%, 100% 100%, 15% 100%, 0% 44%); --team-shape-ratio: 370 / 352; }
+.team-shape-5 { --team-shape: polygon(7% 0%, 88% 12%, 100% 38%, 97% 90%, 0% 100%, 12% 52%); --team-shape-ratio: 302 / 372; }

@@ -26,6 +26,9 @@ if (preg_match('#^/events/?$#', $path)) {
     $script = '/event.php';
 } elseif (preg_match('#^/kontakt/?$#', $path)) {
     $script = '/kontakt.php';
+} elseif (preg_match('#^/(impressum|datenschutz)/?$#', $path, $match)) {
+    $_GET['slug'] = $match[1];
+    $script = '/page.php';
 } else {
     // folders -> their index.php, direct .php URLs stay as they are
     $script = is_dir($public . $path) ? rtrim($path, '/') . '/index.php' : $path;

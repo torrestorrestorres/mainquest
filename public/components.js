@@ -12,7 +12,7 @@ Each component renders once from its attributes + inner content.
     <mq-carousel start="center"> images </mq-carousel>
     <mq-stat value="30+" heading="Title"> text </mq-stat>
     <mq-faq-item heading="Question" open> answer </mq-faq-item>
-    <mq-team-member name="Name" role="Role" img="path.png"> text on the back (optional) </mq-team-member>
+    <mq-team-member name="Name" role="Role" img="path.png" shape="1"> text on the back (optional) </mq-team-member>
     <mq-nav></mq-nav>   (links: NAV_LINKS below)
     <mq-nav-toggle controls="nav-links"></mq-nav-toggle>
     <mq-event-card img date location category heading link link-label> text </mq-event-card>
@@ -92,6 +92,11 @@ class MqMarquee extends MqElement {
         return Array.from({ length: copies }, (_, index) => `
             <div class="marquee-group"${index > 0 ? ' aria-hidden="true"' : ""}>${content}</div>
         `).join("");
+    }
+
+    // links in the copies can't be reached with the tab key (they are only decoration)
+    afterRender() {
+        this.querySelectorAll(".marquee-group[aria-hidden] a").forEach((link) => { link.tabIndex = -1; });
     }
 }
 
@@ -253,10 +258,16 @@ class MqTeamMember extends MqElement {
         const name = this.getAttribute("name") ?? "";
         const img = this.getAttribute("img") ?? "";
 
+        // shape="1"…"5": slanted shape via CSS (normal photo). Without: the PNG is already cut out.
+        const shape = this.getAttribute("shape") ?? "";
+        if (/^\d$/.test(shape)) this.classList.add("team-shaped", `team-shape-${shape}`);
+
         const faces = `
             <span class="team-tilt">
                 <span class="team-flip-inner">
-                    <img class="team-image team-face" src="${escapeHtml(img)}" alt="${this.attr("alt", `Portrait von ${name}`)}" loading="lazy">
+                    <span class="team-face team-face--front">
+                        <img class="team-image" src="${escapeHtml(img)}" alt="${this.attr("alt", `Portrait von ${name}`)}" loading="lazy">
+                    </span>
                     ${content ? `
                     <span class="team-face team-face--back" aria-hidden="true">
                         <span class="team-back-shape"><span class="team-back-text">${content}</span></span>
@@ -265,8 +276,8 @@ class MqTeamMember extends MqElement {
             </span>
         `;
 
-        // the back side uses the photo as mask -> same shape (only harmless paths inside url())
-        const mask = /^[\w\/.\-]+$/.test(img) ? ` style="--team-mask: url('${img}')"` : "";
+        // cut-out PNG: the back uses the photo as mask -> same silhouette (only harmless paths inside url())
+        const mask = !shape && /^[\w\/.\-]+$/.test(img) ? ` style="--team-mask: url('${img}')"` : "";
 
         const media = content
             ? `<button class="team-flip" type="button" aria-pressed="false" aria-label="${escapeHtml(name)}: Bild umdrehen"${mask}>

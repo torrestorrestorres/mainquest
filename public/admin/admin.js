@@ -6,6 +6,7 @@ Small helpers for the admin area, activated via data attributes:
     <button data-copy>                       -> copies the value of the input next to it
     <select data-autosubmit>                 -> submits its form on change
     <input type="file" data-preview-target="x"> + <img data-preview="x">  -> shows the chosen image
+                                                                           (in every img with that name)
 
 */
 
@@ -36,7 +37,8 @@ document.addEventListener("change", (event) => {
     }
 
     if (target.matches("[data-preview-target]") && target.files[0]) {
-        const preview = document.querySelector(`[data-preview="${target.dataset.previewTarget}"]`);
-        if (preview) preview.src = URL.createObjectURL(target.files[0]);
+        const url = URL.createObjectURL(target.files[0]);
+        document.querySelectorAll(`[data-preview="${target.dataset.previewTarget}"]`)
+            .forEach((preview) => { preview.src = url; });
     }
 });

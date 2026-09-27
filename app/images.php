@@ -11,8 +11,9 @@ const IMAGE_MAX_SIDE = 2000;                // longest side after scaling (px)
 const IMAGE_QUALITY = 80;                   // WebP quality 0-100
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 
-/* Saves an uploaded file into uploads/<folder>/ and returns its URL path. Throws with a German message. */
-function image_store_upload(array $file, string $folder): string
+/* Saves an uploaded file into uploads/<folder>/ and returns its URL path. Throws with a German message.
+   $maxSide: longest side after scaling (smaller for team photos / logos that are shown small) */
+function image_store_upload(array $file, string $folder, int $maxSide = IMAGE_MAX_SIDE): string
 {
     if ($file['error'] !== UPLOAD_ERR_OK) {
         throw new RuntimeException(upload_error_message($file['error'], $file['name']));
@@ -33,7 +34,7 @@ function image_store_upload(array $file, string $folder): string
     }
 
     // scale first, then rotate: rotating a small image needs much less memory
-    $image = image_scale_down($image, IMAGE_MAX_SIDE);
+    $image = image_scale_down($image, $maxSide);
     $image = image_fix_orientation($image, $file['tmp_name'], $mime);
 
     $directory = rtrim((string) config('uploads_path'), '/') . '/' . $folder;

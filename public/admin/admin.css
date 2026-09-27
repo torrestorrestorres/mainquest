@@ -553,6 +553,158 @@ input[type="file"] {
     overflow-wrap: anywhere;
 }
 
+/* ========== Content lists (team, FAQ, partners) ========== */
+
+.event-row--hidden {
+    opacity: 0.6;
+}
+
+.sort-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.sort-buttons .btn {
+    padding: 0 10px;
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+.btn:disabled {
+    opacity: 0.25;
+    cursor: default;
+    pointer-events: none;
+}
+
+/* logos / cut-out photos: show completely instead of cropping */
+.event-row-image--contain {
+    object-fit: contain;
+    background: var(--admin-background);
+}
+
+.status-toggle {
+    border: 0;
+    font: inherit;
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+}
+
+/* team shape picker: every option shows the photo in that shape */
+.shape-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-s);
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.shape-picker legend {
+    margin-bottom: var(--space-s);
+    font-weight: var(--font-weight-semibold);
+}
+
+.shape-option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    width: 130px;
+    padding: var(--space-s) var(--space-xs);
+    border: 2px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    cursor: pointer;
+    text-align: center;
+    transition: border-color var(--transition);
+}
+
+.shape-option:has(input:checked) {
+    border-color: var(--text-color-accent);
+    background: #FBF6EC;
+}
+
+.shape-option:has(input:focus-visible) {
+    outline: 2px solid var(--text-color-accent);
+    outline-offset: 2px;
+}
+
+.shape-option input {
+    position: absolute;
+    opacity: 0;
+}
+
+.shape-preview {
+    display: grid;
+    place-items: center;
+    height: 110px;
+}
+
+.shape-preview img {
+    max-width: 90px;
+    max-height: 110px;
+    object-fit: contain;
+}
+
+/* same height for all shapes (tall shapes would overlap the label otherwise) */
+.shape-preview[class*="team-shape-"] img {
+    width: auto;
+    height: 104px;
+    max-width: none;
+    aspect-ratio: var(--team-shape-ratio);
+    object-fit: cover;
+    clip-path: var(--team-shape);
+}
+
+.shape-label {
+    font-size: var(--font-size-xs);
+    line-height: 1.2;
+}
+
+.logo-preview {
+    display: grid;
+    place-items: center;
+    flex: 0 1 280px;
+    width: 280px;
+    height: 140px;
+    padding: var(--space-m);
+    border-radius: 8px;
+    background: var(--background-light);
+    border: 1px solid var(--admin-border);
+}
+
+.logo-preview img {
+    max-height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+}
+
+/* text pages */
+.textarea-code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: var(--font-size-xs);
+    line-height: 1.5;
+}
+
+.format-help summary {
+    cursor: pointer;
+    font-weight: var(--font-weight-semibold);
+}
+
+.format-help ul {
+    margin: var(--space-xs) 0 0;
+    padding-left: var(--space-m);
+    font-size: var(--font-size-xs);
+}
+
+.format-help code {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--admin-background);
+}
+
 /* ========== Event form: cover + gallery ========== */
 
 .cover-field {

@@ -14,6 +14,7 @@ RewriteRule (^|/)\.(?!well-known/) - [F]
 RewriteRule ^events/?$ events.php [L,QSA]
 RewriteRule ^events/([a-z0-9-]+)/?$ event.php?slug=$1 [L,QSA]
 RewriteRule ^kontakt/?$ kontakt.php [L,QSA]
+RewriteRule ^(impressum|datenschutz)/?$ page.php?slug=$1 [L,QSA]
 
 <IfModule mod_headers.c>
     Header always set X-Content-Type-Options "nosniff"

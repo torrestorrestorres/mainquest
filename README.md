@@ -26,8 +26,14 @@ Unter `/admin/` werden Events gepflegt (Texte, Datum, Titelbild, Galerie). Bilde
 
 | Rolle | Darf |
 |---|---|
-| Editor | Events anlegen, bearbeiten, veröffentlichen, löschen |
-| Admin | zusätzlich Benutzer einladen, Rollen ändern, löschen |
+| Editor | Events, Anfragen, Team, FAQ, Partner-Logos |
+| Admin | zusätzlich Seiten (Impressum, Datenschutz), Benutzer, Einstellungen |
+
+**Team:** Name, Rolle, Foto, Text auf der Rückseite (Flip-Karte), Reihenfolge, ein-/ausblenden. Normale Fotos bekommen eine von 5 schrägen Formen (per CSS, `.team-shape-1` … in `design.css`), bereits freigestellte PNGs die Option „Keine“.
+
+**FAQ / Partner:** Fragen und Logos der Startseite, sortierbar und ausblendbar. Logos werden auf max. 240 × 100 px angezeigt, weiße Hintergründe automatisch ausgeblendet.
+
+**Seiten:** Impressum und Datenschutz (`/impressum`, `/datenschutz`, verlinkt im Footer). Einfache Formatierung: `## Überschrift`, `- Aufzählung`, Leerzeile = Absatz, Links und E-Mails werden klickbar.
 
 Entwürfe sind nur für eingeloggte Benutzer sichtbar (Vorschau).
 
