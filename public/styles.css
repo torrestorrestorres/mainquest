@@ -1523,37 +1523,37 @@ button.button {
 
 /* ========== Footer ========== */
 
+/* one slim bar: logo + copyright left, social media + legal pages right (wraps on phones) */
 .site-footer {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2xl);
-    padding: var(--space-3xl) var(--gutter) var(--space-l);
-    background: var(--background-dark);
-    color: var(--text-color-light);
-}
-
-.footer-top {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-xl);
+    gap: var(--space-m) var(--space-xl);
+    padding: var(--space-l) var(--gutter);
+    background: var(--background-dark);
+    color: var(--text-color-light);
+    font-size: var(--font-size-xs);
+}
+
+.footer-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
 }
 
 .footer-logo img {
-    height: var(--nav-logo-height);
+    height: var(--footer-logo-height);
     width: auto;
 }
 
-.footer-links,
-.footer-social,
-.footer-legal {
+.footer-links {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-s) var(--space-l);
 }
 
-.footer-social a {
+.footer-social {
     color: var(--text-color-accent);
 }
 
@@ -1563,17 +1563,6 @@ button.button {
 
 .site-footer a:hover {
     opacity: 0.7;
-}
-
-.footer-bottom {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-s);
-    padding-top: var(--space-l);
-    border-top: 1px solid rgba(255, 255, 255, 0.15);
-    font-size: var(--font-size-xs);
-    opacity: 0.8;
 }
 
 /* ========== Reduced motion ========== */

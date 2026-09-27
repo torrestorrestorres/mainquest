@@ -195,6 +195,9 @@ Font sizes use clamp(min, fluid, max):
     --hero-mini-min-height: 45svh;
     --text-page-width: 760px;
 
+    /* footer */
+    --footer-logo-height: 32px;
+
     /* event detail page */
     --event-body-width: 760px;
 }
