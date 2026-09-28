@@ -10,6 +10,9 @@ const IMAGE_MAX_BYTES = 25 * 1024 * 1024;   // largest accepted upload
 const IMAGE_MAX_SIDE = 2000;                // longest side after scaling (px)
 const IMAGE_QUALITY = 80;                   // WebP quality 0-100
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+// max. pixels (width x height): a small file can contain a gigantic image that eats all memory when decoded.
+// 50 MP covers every phone / camera photo (a 48 MP phone photo is 8064 x 6048)
+const IMAGE_MAX_PIXELS = 50_000_000;
 
 /* Saves an uploaded file into uploads/<folder>/ and returns its URL path. Throws with a German message.
    $maxSide: longest side after scaling (smaller for team photos / logos that are shown small) */
@@ -27,6 +30,16 @@ function image_store_upload(array $file, string $folder, int $maxSide = IMAGE_MA
     if (!in_array($mime, IMAGE_TYPES, true)) {
         throw new RuntimeException("„{$file['name']}“ ist kein unterstütztes Bild (JPG, PNG, WebP, AVIF).");
     }
+
+    // check the size BEFORE decoding (reads only the header of the file)
+    $size = @getimagesize($file['tmp_name']);
+    if (!$size || $size[0] < 1 || $size[1] < 1) {
+        throw new RuntimeException("„{$file['name']}“ konnte nicht gelesen werden.");
+    }
+    if ($size[0] * $size[1] > IMAGE_MAX_PIXELS) {
+        throw new RuntimeException("„{$file['name']}“ hat zu viele Pixel ({$size[0]} × {$size[1]}). Bitte vorher verkleinern (max. 50 Megapixel).");
+    }
+    image_reserve_memory($size[0] * $size[1]);
 
     $image = @imagecreatefromstring((string) file_get_contents($file['tmp_name']));
     if (!$image) {
@@ -50,6 +63,20 @@ function image_store_upload(array $file, string $folder, int $maxSide = IMAGE_MA
     imagedestroy($image);
 
     return rtrim((string) config('uploads_url'), '/') . "/{$folder}/{$name}";
+}
+
+/* GD needs ~5 bytes per pixel (+ the scaled copy). Raises the memory limit for big photos if the host allows it. */
+function image_reserve_memory(int $pixels): void
+{
+    $needed = $pixels * 5 + 64 * 1024 * 1024;
+    $limit = ini_get('memory_limit');
+    if ($limit === '-1') {
+        return;
+    }
+    $bytes = (int) $limit * match (strtoupper(substr($limit, -1))) { 'G' => 1024 ** 3, 'M' => 1024 ** 2, 'K' => 1024, default => 1 };
+    if ($bytes < $needed) {
+        @ini_set('memory_limit', (string) (int) ceil($needed / 1024 / 1024) . 'M');
+    }
 }
 
 function image_scale_down(GdImage $image, int $maxSide): GdImage

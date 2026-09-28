@@ -1,0 +1,7 @@
+# Suggests updates for the pinned GitHub Actions (as pull requests, once a month)
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

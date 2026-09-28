@@ -88,3 +88,11 @@ Einmalige Einrichtung, sobald das Hosting steht:
    - Variable: `DEPLOY_ENABLED` = `true`
 
 Datenbank, Uploads und `config.php` auf dem Server werden vom Deploy nie überschrieben.
+
+## Sicherheit (Server)
+
+- **SSL-Zertifikat zuerst aktivieren** (beim Hoster, meist Let's Encrypt): Die `.htaccess` leitet alles auf `https://` um und setzt HSTS (Browser nutzen ein Jahr lang nur noch HTTPS).
+- Die Domain muss auf `public/` zeigen. Falls das beim Hoster nicht geht, sperren `app/.htaccess` und die automatisch angelegte `data/.htaccess` den Zugriff trotzdem (nur Apache, nicht nginx).
+- Content-Security-Policy (`app/security.php`): nur eigene Scripts. Externe Inhalte (z. B. ein YouTube-Video) müssen dort erst freigegeben werden.
+- Testseite beim Hoster mit Passwort schützen, SPF/DKIM für die Absender-Domain einrichten.
+- GitHub Actions sind auf Commit-Hashes festgelegt, Dependabot schlägt Updates vor.

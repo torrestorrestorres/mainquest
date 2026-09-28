@@ -50,7 +50,14 @@ function current_user(): ?array
         session_begin();
     }
     $id = $_SESSION['user_id'] ?? null;
-    return $id ? user_find((int) $id) : null;
+    $user = $id ? user_find((int) $id) : null;
+
+    // password changed since this login (e.g. after a reset) -> this session is no longer valid
+    if ($user && (int) $user['session_version'] !== (int) ($_SESSION['session_version'] ?? 0)) {
+        unset($_SESSION['user_id'], $_SESSION['session_version']);
+        return null;
+    }
+    return $user;
 }
 
 function require_login(): array
@@ -91,7 +98,7 @@ function attempt_login(string $email, string $password): array|string
     }
 
     if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
-        user_set_password((int) $user['id'], $password);
+        user_set_password((int) $user['id'], $password, false);
     }
     db()->prepare('DELETE FROM login_attempts WHERE email = ?')->execute([$user['email']]);
     db()->prepare('UPDATE users SET last_login_at = ? WHERE id = ?')->execute([date('Y-m-d H:i:s'), $user['id']]);
@@ -105,6 +112,7 @@ function login_user(int $userId): void
     session_begin();
     session_regenerate_id(true); // new session id after login (prevents session fixation)
     $_SESSION['user_id'] = $userId;
+    $_SESSION['session_version'] = (int) (user_find($userId)['session_version'] ?? 0);
 }
 
 function login_is_blocked(string $email, string $ip): bool

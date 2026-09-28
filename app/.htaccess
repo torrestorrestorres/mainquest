@@ -1,0 +1,3 @@
+# Safety net: this folder must never be reachable from the web.
+# Normally it is outside the web root anyway (domain points to public/).
+Require all denied

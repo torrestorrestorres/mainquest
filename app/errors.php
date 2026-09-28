@@ -59,9 +59,7 @@ function error_handle(Throwable $error): void
 function error_write(Throwable $error): void
 {
     $file = error_log_path();
-    if (!is_dir(dirname($file))) {
-        @mkdir(dirname($file), 0775, true);
-    }
+    protected_dir(dirname($file));
     if (is_file($file) && filesize($file) > ERROR_LOG_MAX_BYTES) {
         @rename($file, $file . '.old');
     }

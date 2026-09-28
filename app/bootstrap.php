@@ -28,6 +28,8 @@ if (config('debug')) {
 require APP_PATH . '/helpers.php';
 require APP_PATH . '/errors.php';
 errors_register();
+require APP_PATH . '/security.php';
+send_security_headers();
 
 require APP_PATH . '/database.php';
 require APP_PATH . '/events.php';

@@ -5,6 +5,18 @@
 
 declare(strict_types=1);
 
+/* Creates a folder (if needed) with a .htaccess that blocks all web access - safety net for data/
+   in case the domain points to the project folder instead of public/ by mistake */
+function protected_dir(string $directory): void
+{
+    if (!is_dir($directory)) {
+        mkdir($directory, 0775, true);
+    }
+    if (!is_file("{$directory}/.htaccess")) {
+        @file_put_contents("{$directory}/.htaccess", "# Created automatically: never reachable from the web\nRequire all denied\n");
+    }
+}
+
 /* Escape for HTML output. Use for EVERY value that comes from the database or the user. */
 function e(?string $value): string
 {

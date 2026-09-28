@@ -44,10 +44,12 @@ function user_create(string $email, string $name, string $role, ?string $passwor
     return (int) db()->lastInsertId();
 }
 
-function user_set_password(int $id, string $password): void
+/* $logoutOtherSessions: a new password ends all existing logins of this user (e.g. a stolen session).
+   Only a technical re-hash of the same password keeps them. */
+function user_set_password(int $id, string $password, bool $logoutOtherSessions = true): void
 {
-    db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?')
-        ->execute([password_hash($password, PASSWORD_DEFAULT), $id]);
+    db()->prepare('UPDATE users SET password_hash = ?, session_version = session_version + ? WHERE id = ?')
+        ->execute([password_hash($password, PASSWORD_DEFAULT), $logoutOtherSessions ? 1 : 0, $id]);
 }
 
 function user_set_role(int $id, string $role): void

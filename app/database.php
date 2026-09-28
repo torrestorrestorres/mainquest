@@ -17,9 +17,7 @@ function db(): PDO
     }
 
     $path = (string) config('db_path');
-    if (!is_dir(dirname($path))) {
-        mkdir(dirname($path), 0775, true);
-    }
+    protected_dir(dirname($path));
 
     $pdo = new PDO('sqlite:' . $path, null, null, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
