@@ -112,6 +112,8 @@ Datenbank, Uploads und `config.php` auf dem Server werden vom Deploy nie übersc
 | Sonstiges | Keine Weiterleitung auf fremde Seiten (`?next=`), Spam-Schutz im Kontaktformular, keine Header-Injection in Mails, Fehlerdetails nur mit `debug => true`, Testumgebungen für Suchmaschinen gesperrt | |
 | Deploy | GitHub Actions auf Commit-Hashes festgelegt (Tags könnten auf fremden Code umgebogen werden), nur Leserechte, Dependabot schlägt monatlich Updates vor | `.github/` |
 
+Wie Login, Einladungen, Sessions und Rollen im Detail funktionieren, was vom Standard abweicht und wo Verbesserungsbedarf besteht: [docs/AUTH.md](docs/AUTH.md).
+
 ### Checkliste beim Hoster
 
 - [ ] **SSL-Zertifikat aktivieren, bevor deployt wird** (meist Let's Encrypt, ein Klick). Sonst leitet die `.htaccess` auf `https://` um, bevor es funktioniert.
