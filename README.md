@@ -63,9 +63,12 @@ public/            Web-Verzeichnis (Domain zeigt hierhin)
   styles.css       Layout & Komponenten-Styles
   components.js    Web Components (<mq-…>), Navigation (NAV_LINKS)
   effects.js       Seitenweite Effekte (Sticky Nav)
+  transitions.js   Seitenübergänge (welches Bild morpht)
+  achievements.js  Achievements (Toasts, 🏆-Übersicht)
   .htaccess        Routing + Sicherheit auf dem Server
 app/               PHP-Code, von außen nicht erreichbar
   bootstrap.php    Einstieg für jede Seite
+  security.php     Content-Security-Policy
   config.php       Einstellungen pro Umgebung (nicht in Git!)
   migrations/      Datenbank-Änderungen, laufen automatisch einmal
   views/           Wiederverwendbare Seitenteile
@@ -81,7 +84,7 @@ Push auf `develop` → Testseite, Push auf `main` → Live-Seite (`.github/workf
 
 Einmalige Einrichtung, sobald das Hosting steht:
 
-1. Beim Hoster: Subdomain `test.…` anlegen, Dokument-Verzeichnis auf `<ordner>/public` setzen, Passwortschutz aktivieren.
+1. Beim Hoster: Subdomain `test.…` anlegen, Dokument-Verzeichnis auf `<ordner>/public` setzen, SSL-Zertifikat und Passwortschutz aktivieren (siehe Checkliste unter „Sicherheit“).
 2. Per FTP einmalig `app/config.php` auf dem Server anlegen (`env`, `debug => false`, `base_url`, `setup_token`, `app_secret`, `mail` anpassen). Beim Hoster `upload_max_filesize` auf mind. 25M setzen.
 3. GitHub → Settings → Secrets and variables → Actions:
    - Secrets: `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_DIR_TEST`, `FTP_DIR_LIVE` (mit `/` am Ende)
@@ -89,10 +92,37 @@ Einmalige Einrichtung, sobald das Hosting steht:
 
 Datenbank, Uploads und `config.php` auf dem Server werden vom Deploy nie überschrieben.
 
-## Sicherheit (Server)
+## Sicherheit
 
-- **SSL-Zertifikat zuerst aktivieren** (beim Hoster, meist Let's Encrypt): Die `.htaccess` leitet alles auf `https://` um und setzt HSTS (Browser nutzen ein Jahr lang nur noch HTTPS).
-- Die Domain muss auf `public/` zeigen. Falls das beim Hoster nicht geht, sperren `app/.htaccess` und die automatisch angelegte `data/.htaccess` den Zugriff trotzdem (nur Apache, nicht nginx).
-- Content-Security-Policy (`app/security.php`): nur eigene Scripts. Externe Inhalte (z. B. ein YouTube-Video) müssen dort erst freigegeben werden.
-- Testseite beim Hoster mit Passwort schützen, SPF/DKIM für die Absender-Domain einrichten.
-- GitHub Actions sind auf Commit-Hashes festgelegt, Dependabot schlägt Updates vor.
+### Was im Code abgesichert ist
+
+| Bereich | Maßnahme | Wo |
+|---|---|---|
+| SQL-Injection | Alle Abfragen mit Prepared Statements, Tabellennamen nur aus einer festen Liste | `app/*.php` |
+| XSS (eingeschleuster Code) | Jede Ausgabe escaped (`e()` in PHP, `escapeHtml` in den Komponenten), Links nur mit `http(s)://` | `app/helpers.php`, `public/components.js` |
+| Content-Security-Policy | Browser führt nur eigene Script-Dateien aus, keine Inline-Scripts, keine fremden Quellen; Seite nicht in fremde Seiten einbettbar; Formulare senden nur an den eigenen Server | `app/security.php` |
+| CSRF | Jedes Admin-Formular hat ein geheimes Token, Logout nur per POST | `app/auth.php` |
+| Login | Passwörter nur als Hash (min. 10 Zeichen), Sperre nach 5 Fehlversuchen pro E-Mail / 20 pro IP (15 min), gleiche Antwortzeit egal ob die E-Mail existiert | `app/auth.php` |
+| Sessions | Cookie HttpOnly + SameSite (+ Secure bei HTTPS), neue Session-ID nach Login, Logout nach 8 h Inaktivität. Passwortänderung beendet alle anderen Logins des Benutzers (`session_version`), gelöschte Benutzer / geänderte Rollen wirken sofort | `app/auth.php` |
+| Zugänge | Keine öffentliche Registrierung. Erster Admin nur mit `setup_token` und nur solange es keinen Benutzer gibt. Einladungs-/Reset-Links zufällig, nur als Hash gespeichert, einmalig, laufen ab (72 h / 2 h) | `app/users.php` |
+| Uploads | Echter Dateityp wird geprüft, max. 25 MB und 50 Megapixel (vor dem Einlesen geprüft), jedes Bild wird neu als WebP gespeichert (entfernt versteckten Code + Metadaten), zufällige Dateinamen, im Upload-Ordner wird nichts ausgeführt | `app/images.php`, `public/uploads/.htaccess` |
+| Dateistruktur | Code (`app/`) und Datenbank (`data/`) liegen außerhalb des Web-Verzeichnisses; zusätzlich per `.htaccess` gesperrt (`data/.htaccess` wird automatisch angelegt) | `app/.htaccess` |
+| HTTPS | Weiterleitung von http auf https (außer `/.well-known/` für das Zertifikat), HSTS für 1 Jahr (ohne Subdomains, damit die Testseite erreichbar bleibt) | `public/.htaccess` |
+| Header | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` (keine Kamera, Mikrofon, Standort, Zahlungen) | `public/.htaccess` |
+| Sonstiges | Keine Weiterleitung auf fremde Seiten (`?next=`), Spam-Schutz im Kontaktformular, keine Header-Injection in Mails, Fehlerdetails nur mit `debug => true`, Testumgebungen für Suchmaschinen gesperrt | |
+| Deploy | GitHub Actions auf Commit-Hashes festgelegt (Tags könnten auf fremden Code umgebogen werden), nur Leserechte, Dependabot schlägt monatlich Updates vor | `.github/` |
+
+### Checkliste beim Hoster
+
+- [ ] **SSL-Zertifikat aktivieren, bevor deployt wird** (meist Let's Encrypt, ein Klick). Sonst leitet die `.htaccess` auf `https://` um, bevor es funktioniert.
+- [ ] Domain / Subdomain zeigt auf den Ordner `public/`.
+- [ ] Testseite (`test.…`) mit Passwort schützen (Verzeichnisschutz im Hoster-Menü).
+- [ ] SPF und DKIM für die Absender-Domain aktivieren, sonst landen Einladungen und Anfragen im Spam.
+- [ ] In der `config.php` auf dem Server: `debug => false`, lange zufällige Werte für `setup_token` und `app_secret`, `base_url` mit `https://`.
+- [ ] Apache-Hoster wählen (All-Inkl, netcup, IONOS …). Bei nginx gelten die `.htaccess`-Regeln nicht und müssten in die Server-Konfiguration übertragen werden.
+
+### Gut zu wissen
+
+- **Externe Inhalte** (z. B. ein eingebettetes YouTube-Video, eine Karte) blockiert die Content-Security-Policy. Sie müssen erst in `app/security.php` freigegeben werden, z. B. `'frame-src' => "https://www.youtube-nocookie.com"`.
+- **Keine Inline-Scripts** (`<script>…</script>`, `onclick=""`) verwenden, sie werden blockiert. Code gehört in die `.js`-Dateien. `style=""`-Attribute sind erlaubt.
+- **Offen / optional:** Zwei-Faktor-Login für Admins, Backups von Datenbank und Uploads.
