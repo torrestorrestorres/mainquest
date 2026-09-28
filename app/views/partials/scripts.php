@@ -7,4 +7,5 @@
 ?>
 <script src="<?= asset('components.js') ?>"></script>
 <script src="<?= asset('effects.js') ?>"></script>
+<script src="<?= asset('achievements.js') ?>"></script>
 <template id="page-ready"></template>

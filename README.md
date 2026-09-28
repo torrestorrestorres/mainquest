@@ -45,6 +45,12 @@ Entwürfe sind nur für eingeloggte Benutzer sichtbar (Vorschau).
 
 **Einstellungen** (nur Admins): öffentliche Kontakt-Mail, Empfänger für Anfragen, Social-Media-Links.
 
+## Achievements
+
+Kleine Belohnungen für Besucher (`public/achievements.js`, Liste oben in der Datei): Toast beim Freischalten, 🏆-Übersicht im Footer. Der Fortschritt wird nur nach Zustimmung (Frage im ersten Toast) im Browser gespeichert (`localStorage`), nichts geht an den Server. In der Übersicht lässt er sich jederzeit löschen.
+
+Auslöser per Attribut: `data-achievement="id"` (beim Anzeigen der Seite) oder `data-achievement-click="id"` (beim Klick). Sonderfälle (alle FAQ geöffnet, 20× Logo, Konami-Code) sind im Script programmiert.
+
 ## Aufbau
 
 ```

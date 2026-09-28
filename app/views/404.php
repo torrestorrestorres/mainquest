@@ -1,6 +1,6 @@
 <?php view('partials/head', ['title' => 'Seite nicht gefunden']); ?>
 
-<section id="hero" class="hero--compact">
+<section id="hero" class="hero--compact" data-achievement="verlaufen">
     <div class="hero-content">
         <mq-label variant="light">404</mq-label>
         <h1 class="heading-xl">Diese Quest<br> gibt es nicht.</h1>

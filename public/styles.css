@@ -65,7 +65,7 @@ strong {
 
 /* hide components until components.js has rendered them */
 :is(mq-label, mq-marquee, mq-carousel, mq-stat, mq-faq-item, mq-team-member,
-    mq-nav, mq-nav-toggle, mq-event-card, mq-event-filter, mq-countdown, mq-share):not(:defined) {
+    mq-nav, mq-nav-toggle, mq-event-card, mq-event-filter, mq-countdown, mq-share, mq-trophies):not(:defined) {
     visibility: hidden;
 }
 
@@ -1641,6 +1641,289 @@ button.button {
 
 .site-footer a:hover {
     opacity: 0.7;
+}
+
+/* ========== Achievements (achievements.js) ========== */
+
+/* logo feels like a button that is pressed */
+.nav-logo img {
+    transform-origin: center;
+}
+
+.nav-logo.is-pressed img {
+    animation: logo-press 260ms var(--ease-out);
+}
+
+@keyframes logo-press {
+    35% {
+        transform: scale(0.86) translateY(2px);
+        filter: brightness(0.8);
+    }
+    70% {
+        transform: scale(1.04);
+    }
+}
+
+.achievement-toasts {
+    position: fixed;
+    inset: auto var(--gutter) var(--space-m);
+    z-index: 50;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.achievement-toast {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-s) var(--space-m);
+    max-width: var(--achievement-toast-width);
+    padding: var(--space-s) var(--space-l) var(--space-s) var(--space-s);
+    border: 1px solid color-mix(in srgb, var(--text-color-accent) 60%, transparent);
+    border-radius: var(--achievement-toast-radius);
+    background: var(--background-dark);
+    color: var(--text-color-light);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    pointer-events: auto;
+    animation: achievement-in 500ms var(--ease-out) both;
+}
+
+.achievement-toast.is-leaving {
+    animation: achievement-out 300ms ease-in both;
+}
+
+@keyframes achievement-in {
+    from {
+        opacity: 0;
+        transform: translateY(120%) scale(0.9);
+    }
+}
+
+@keyframes achievement-out {
+    to {
+        opacity: 0;
+        transform: translateY(60%);
+    }
+}
+
+.achievement-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--achievement-icon-size);
+    height: var(--achievement-icon-size);
+    border-radius: 50%;
+    background: var(--text-color-accent);
+    font-size: calc(var(--achievement-icon-size) * 0.5);
+    line-height: 1;
+}
+
+/* the icon pops in after the toast arrived */
+.achievement-toast .achievement-icon {
+    animation: achievement-pop 600ms var(--ease-out) 250ms both;
+}
+
+@keyframes achievement-pop {
+    0% {
+        transform: scale(0) rotate(-45deg);
+    }
+    60% {
+        transform: scale(1.2) rotate(10deg);
+    }
+}
+
+.achievement-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-text);
+}
+
+.achievement-text small {
+    color: var(--text-color-accent);
+    font-size: 11px;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.achievement-text strong {
+    font-size: var(--font-size-text);
+}
+
+.achievement-text > span {
+    opacity: 0.8;
+}
+
+/* opt-in question in the first toast */
+.achievement-consent {
+    display: flex;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs) var(--space-s);
+    padding: var(--space-s) 0 var(--space-xs) var(--space-xs);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: var(--font-size-xs);
+}
+
+.achievement-consent > span:first-child {
+    flex: 1 1 180px;
+}
+
+.achievement-consent-buttons {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+.achievement-consent button,
+.trophy-storage button {
+    padding: 4px var(--space-s);
+    border: 1px solid var(--text-color-accent);
+    border-radius: 999px;
+    background: none;
+    color: var(--text-color-light);
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
+    cursor: pointer;
+    transition: background var(--transition);
+}
+
+.achievement-consent button[data-consent="yes"],
+.achievement-consent button:hover,
+.trophy-storage button:hover {
+    background: var(--text-color-accent);
+}
+
+/* footer button + list */
+.trophy-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text-color-accent);
+    font: inherit;
+    cursor: pointer;
+    transition: opacity var(--transition);
+}
+
+.trophy-button:hover {
+    opacity: 0.7;
+}
+
+.trophy-dialog {
+    width: min(var(--achievement-toast-width), calc(100% - 2 * var(--gutter)));
+    max-height: 85vh;
+    padding: var(--space-l);
+    border: 1px solid color-mix(in srgb, var(--text-color-accent) 60%, transparent);
+    border-radius: var(--achievement-toast-radius);
+    background: var(--background-dark);
+    color: var(--text-color-light);
+    font-size: var(--font-size-small);
+}
+
+.trophy-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+}
+
+.trophy-dialog[open] {
+    animation: achievement-in 400ms var(--ease-out);
+}
+
+.trophy-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-m);
+}
+
+.trophy-head h2 {
+    font-size: var(--font-size-large);
+}
+
+.trophy-close {
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.trophy-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-s);
+}
+
+.trophy-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+}
+
+.trophy-list .is-locked {
+    opacity: 0.45;
+}
+
+.trophy-list .is-locked .achievement-icon {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.trophy-storage {
+    margin-top: var(--space-l);
+    padding-top: var(--space-m);
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: var(--font-size-xs);
+    opacity: 0.8;
+}
+
+.trophy-storage button {
+    margin-top: var(--space-xs);
+    display: block;
+}
+
+/* confetti (Konami code) */
+.confetti {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.confetti span {
+    position: absolute;
+    top: -20px;
+    left: var(--x);
+    width: 10px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--text-color-accent);
+    animation: confetti-fall var(--duration) cubic-bezier(0.3, 0.6, 0.6, 1) var(--delay) both;
+}
+
+.confetti span:nth-child(3n) {
+    background: var(--text-color-light);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+.confetti span:nth-child(4n) {
+    background: var(--text-color-dark);
+}
+
+.confetti span:nth-child(5n) {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+}
+
+@keyframes confetti-fall {
+    to {
+        transform: translate(var(--drift), 110vh) rotate(var(--spin));
+    }
 }
 
 /* ========== Page transitions ========== */

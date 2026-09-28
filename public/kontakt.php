@@ -53,7 +53,7 @@ view('partials/head', [
 <section id="kontakt" class="contact-section">
     <div class="contact-main">
 <?php if ($sent): ?>
-        <div class="contact-success" role="status">
+        <div class="contact-success" role="status" data-achievement="kontakt">
             <mq-label variant="light">Nachricht gesendet</mq-label>
             <h2 class="heading-m">Danke! Deine Nachricht<br> ist bei uns angekommen.</h2>
             <p>Wir melden uns so schnell wie möglich bei dir – meistens innerhalb von zwei Werktagen.</p>

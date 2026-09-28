@@ -6,6 +6,7 @@
         <span>© <?= date('Y') ?> MainQuest</span>
     </div>
     <nav class="footer-links" aria-label="Footer">
+        <mq-trophies></mq-trophies>
 <?php foreach (social_links() as $social): ?>
         <a class="footer-social" href="<?= e($social['url']) ?>" target="_blank" rel="noopener"><?= e($social['label']) ?></a>
 <?php endforeach; ?>

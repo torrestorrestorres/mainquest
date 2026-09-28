@@ -52,11 +52,11 @@ $mapsUrl = event_maps_url($event);
 <?php endif; ?>
     <div class="event-action-links">
 <?php if ($upcoming): ?>
-        <a class="link-arrow link-arrow--small dashed-line" href="<?= e(event_url($event)) ?>/kalender.ics" download>
+        <a class="link-arrow link-arrow--small dashed-line" href="<?= e(event_url($event)) ?>/kalender.ics" download data-achievement-click="save-the-date">
             <span aria-hidden="true">→</span> Zum Kalender hinzufügen
         </a>
 <?php endif; ?>
-        <mq-share url="<?= e(absolute_url(event_url($event))) ?>" title-text="<?= e($event['title']) ?>" text="<?= e($event['teaser']) ?>"></mq-share>
+        <mq-share data-achievement-click="hype" url="<?= e(absolute_url(event_url($event))) ?>" title-text="<?= e($event['title']) ?>" text="<?= e($event['teaser']) ?>"></mq-share>
 <?php if ($mapsUrl): ?>
         <a class="link-arrow link-arrow--small dashed-line" href="<?= e($mapsUrl) ?>" target="_blank" rel="noopener">
             <span aria-hidden="true">→</span> <?= $upcoming ? 'Route planen' : 'Auf der Karte' ?>
