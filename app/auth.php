@@ -160,7 +160,9 @@ function verify_csrf(): void
         http_response_code(413);
         exit('Die Dateien sind zu groß (maximal ' . ini_get('post_max_size') . ' pro Speichern). Bitte weniger Bilder auf einmal hochladen.');
     }
-    if (!hash_equals($_SESSION['csrf'] ?? '', (string) ($_POST['_csrf'] ?? ''))) {
+    // an empty token never counts: a session without token + a form without token would otherwise match ('' === '')
+    $expected = (string) ($_SESSION['csrf'] ?? '');
+    if ($expected === '' || !hash_equals($expected, (string) ($_POST['_csrf'] ?? ''))) {
         http_response_code(400);
         exit('Das Formular ist abgelaufen. Bitte lade die Seite neu und versuche es nochmal.');
     }
