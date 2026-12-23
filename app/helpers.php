@@ -79,6 +79,15 @@ function paragraphs(?string $text): string
     ));
 }
 
+/* 3456789 -> "3,3 MB" */
+function format_bytes(int $bytes): string
+{
+    if ($bytes < 1024 * 1024) {
+        return max(1, (int) round($bytes / 1024)) . ' KB';
+    }
+    return number_format($bytes / 1024 / 1024, 1, ',', '.') . ' MB';
+}
+
 /* Only complete http(s) links (no javascript:, no relative paths) */
 function is_http_url(string $url): bool
 {

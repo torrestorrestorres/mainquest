@@ -4,6 +4,7 @@ Page-wide effects that are not components.
 Activated via data attributes:
 
     <nav data-sticky>        -> nav sticks to the top, hides on scroll down, shows on scroll up
+    <el data-reveal="left">  -> slides in from the left when scrolled into view ("right", "up" likewise)
 
 */
 
@@ -57,3 +58,27 @@ const initStickyNav = (nav) => {
 
 document.querySelectorAll("nav[data-sticky]").forEach(initStickyNav);
 
+
+/* Scroll reveal: elements with data-reveal stay hidden (CSS, only while html.reveal-ready) until they
+   scroll into view, then slide in once. Elements that come into view together are staggered.
+   Without JS / IntersectionObserver nothing is hidden. Reduced motion: CSS shows them at once. */
+const initReveal = () => {
+    const elements = document.querySelectorAll("[data-reveal]");
+    if (!elements.length || !("IntersectionObserver" in window)) return;
+
+    const stagger = 120; // ms between elements revealed at the same moment
+    const observer = new IntersectionObserver((entries) => {
+        entries
+            .filter((entry) => entry.isIntersecting)
+            .forEach((entry, i) => {
+                entry.target.style.setProperty("--reveal-delay", `${i * stagger}ms`);
+                entry.target.classList.add("is-revealed");
+                observer.unobserve(entry.target);
+            });
+    }, { rootMargin: "0px 0px -12% 0px" });
+
+    document.documentElement.classList.add("reveal-ready");
+    elements.forEach((element) => observer.observe(element));
+};
+
+initReveal();

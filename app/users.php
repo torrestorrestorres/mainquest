@@ -10,6 +10,13 @@ const ROLES = ['admin' => 'Admin', 'editor' => 'Editor'];
 const PASSWORD_MIN_LENGTH = 10;
 const TOKEN_HOURS = ['invite' => 72, 'reset' => 2];
 
+/* Standard test accounts: php console.php test:users / test:clean (never on live) */
+const TEST_USERS = [
+    ['email' => 'admin@mainquest.test', 'name' => 'Test Admin', 'role' => 'admin'],
+    ['email' => 'editor@mainquest.test', 'name' => 'Test Editor', 'role' => 'editor'],
+];
+const TEST_PASSWORD = 'testtest123';
+
 function user_find(int $id): ?array
 {
     $statement = db()->prepare('SELECT * FROM users WHERE id = ?');

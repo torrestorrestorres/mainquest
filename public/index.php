@@ -85,9 +85,14 @@ view('partials/head', ['title' => '', 'structured' => organization_data()]);
 
 <section id="team">
     <h2 class="heading-xl highlighted"><?= home_html('team_title') ?></h2>
-    <div class="team-grid">
+    <div class="team-grid" style="--team-count: <?= count($team) + 1 ?>">
+        <div class="team-intro">
+            <?= page_image_tag('home', 'team_intro', 'class="team-intro-photo" loading="lazy"') ?>
+            <img class="team-intro-logo" src="/imgs/q-icon.svg" alt="" width="114" height="111">
+            <p><?= home_html('team_intro') ?></p>
+        </div>
 <?php foreach ($team as $member): ?>
-        <mq-team-member name="<?= e($member['name']) ?>" role="<?= e($member['role']) ?>"
+        <mq-team-member name="<?= e($member['name']) ?>" role="<?= e($member['role']) ?>" tagline="<?= e($member['tagline']) ?>"
             img="<?= e($member['image']) ?>" alt="<?= e($member['image_alt']) ?>"<?= $member['shape'] !== '' ? ' shape="' . e($member['shape']) . '"' : '' ?>><?= e($member['back_text']) ?></mq-team-member>
 <?php endforeach; ?>
     </div>

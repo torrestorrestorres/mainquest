@@ -8,7 +8,7 @@ declare(strict_types=1);
 
 /* table => fields that may be saved (whitelist, table names never come from the user) */
 const CONTENT_TABLES = [
-    'team_members' => ['name', 'role', 'image', 'image_alt', 'shape', 'back_text', 'is_visible'],
+    'team_members' => ['name', 'role', 'image', 'image_alt', 'shape', 'tagline', 'back_text', 'is_visible'],
     'faq_items' => ['question', 'answer', 'is_visible'],
     'partners' => ['name', 'logo', 'url', 'is_visible'],
 ];

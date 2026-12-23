@@ -5,6 +5,7 @@ require __DIR__ . '/../app/bootstrap.php';
 $urls = [
     ['loc' => '/', 'priority' => '1.0'],
     ['loc' => '/events', 'priority' => '0.9'],
+    ['loc' => '/collabs', 'priority' => '0.8'],
     ['loc' => '/kontakt', 'priority' => '0.7'],
 ];
 foreach (array_merge(events_upcoming(), events_past()) as $event) {

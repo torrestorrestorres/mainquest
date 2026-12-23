@@ -1,13 +1,7 @@
 <?php
 /*
- * Texts of the landing page, editable in the admin (Startseite).
- * Stored in the settings table as "home_<key>". The defaults below are used until something is saved.
- *
- * Types:
- *   line  one line of plain text
- *   rich  heading: *word* = highlighted (brown), line break = <br>
- *   text  paragraph: line break = <br>
- * optional = empty hides the element (e.g. a stat), otherwise empty = default text
+ * Texts + images of the landing page, editable in the admin (Startseite).
+ * How fields work (types, optional, storage): app/page_content.php
  */
 
 declare(strict_types=1);
@@ -16,7 +10,7 @@ const HOME_TEXTS = [
     'Hero (ganz oben)' => [
         'hero_label' => ['label' => 'Label', 'type' => 'line', 'default' => 'Next Gen Event Agency'],
         'hero_title' => ['label' => 'Überschrift', 'type' => 'rich', 'default' => "Bereit für\ndeine\nnächste MainQuest?"],
-        'hero_text' => ['label' => 'Text', 'type' => 'text', 'default' => 'MainQuest steht für kreative Konzepte, außergewöhnliche Experiences und Events, die genauso einzigartig sind wie die Creator und Communities, für die sie entstehen.'],
+        'hero_text' => ['label' => 'Text', 'type' => 'text', 'default' => 'MainQuest ist angetreten, um mit Brands und Creators eine bessere, wertgestützte deutsche Social Media Szene zu etablieren.'],
         'hero_button' => ['label' => 'Button', 'type' => 'line', 'default' => 'Starte Quest'],
     ],
     'Partner-Zeile (neben dem Logo)' => [
@@ -44,41 +38,24 @@ const HOME_TEXTS = [
     ],
     'Team' => [
         'team_title' => ['label' => 'Überschrift', 'type' => 'rich', 'default' => 'Grüzi vom Team'],
+        'team_intro' => ['label' => 'Text auf der ersten Karte (über dem Stadtbild)', 'type' => 'line', 'default' => 'Das Team'],
     ],
 ];
 
-/** @return array<string, array> all fields without the groups */
-function home_fields(): array
-{
-    return array_merge(...array_values(HOME_TEXTS));
-}
+/* Image slots of the landing page (see app/page_content.php) */
+const HOME_IMAGES = [
+    'Team' => [
+        'team_intro' => ['label' => 'Erste Karte (Stadtbild hinter „Das Team“)', 'default' => '/imgs/vibes/header-web.jpg', 'alt' => ''],
+    ],
+];
 
-/* Plain text of a field (saved value or default) */
+/* Short forms for the landing page */
 function home_text(string $key): string
 {
-    $field = home_fields()[$key];
-    $value = setting_value("home_{$key}");
-    if ($value === null || ($value === '' && empty($field['optional']))) {
-        return $field['default'];
-    }
-    return $value;
+    return page_text('home', $key);
 }
 
-/* Field as safe HTML, formatted according to its type */
 function home_html(string $key): string
 {
-    $text = home_text($key);
-    return match (home_fields()[$key]['type']) {
-        'rich' => rich_text($text),
-        'text' => nl2br(e($text), false),
-        default => e($text),
-    };
-}
-
-/* "Die nächste *Story*\nwartet …" -> escaped, *word* highlighted, line breaks as <br> */
-function rich_text(string $text): string
-{
-    $html = e($text);
-    $html = preg_replace('/\*(.+?)\*/u', '<span class="highlighted">$1</span>', $html);
-    return nl2br($html, false);
+    return page_html('home', $key);
 }

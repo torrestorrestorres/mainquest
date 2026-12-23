@@ -24,5 +24,8 @@ if (!$event) {
             <span class="button-icon" aria-hidden="true">→</span>
         </a>
     </div>
-    <img class="split-image" data-morph="<?= e($event['slug']) ?>" src="<?= e(event_cover($event)) ?>" alt="<?= e($event['cover_alt']) ?>" loading="lazy">
+    <!-- image is clickable too (same target as the button, so hidden for keyboard + screen readers) -->
+    <a class="split-image-link" href="<?= e(event_url($event)) ?>" tabindex="-1" aria-hidden="true">
+        <img class="split-image" data-morph="<?= e($event['slug']) ?>" src="<?= e(event_cover($event)) ?>" alt="" loading="lazy">
+    </a>
 </section>

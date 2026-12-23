@@ -3,7 +3,7 @@
  * Admin page start: header with navigation + flash messages.
  * @var string     $title
  * @var array|null $user     logged-in user (null on login / setup / password pages)
- * @var string     $section  active menu item: events | messages | team | faq | partners | pages | users | settings
+ * @var string     $section  active menu item: events | messages | team | faq | partners | pitch | pages | users | settings
  */
 $user ??= null;
 $section ??= '';
@@ -31,11 +31,13 @@ $navItem = fn(string $key, string $href, string $label, int $count = 0) => sprin
     <nav class="admin-nav" aria-label="Admin">
         <?= $navItem('events', '/admin/', 'Events') ?>
         <?= $navItem('home', '/admin/home.php', 'Startseite') ?>
+        <?= $navItem('collabs', '/admin/collabs.php', 'Collabs') ?>
         <?= $navItem('messages', '/admin/messages.php', 'Anfragen', contact_messages_count('new')) ?>
         <?= $navItem('team', '/admin/team.php', 'Team') ?>
         <?= $navItem('faq', '/admin/faq.php', 'FAQ') ?>
         <?= $navItem('partners', '/admin/partners.php', 'Partner') ?>
 <?php if ($user['role'] === 'admin'): ?>
+        <?= $navItem('pitch', '/admin/pitch-decks.php', 'Pitch-Decks') ?>
         <?= $navItem('pages', '/admin/pages.php', 'Seiten') ?>
         <?= $navItem('users', '/admin/users.php', 'Benutzer') ?>
         <?= $navItem('settings', '/admin/settings.php', 'Einstellungen') ?>

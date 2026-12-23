@@ -11,11 +11,18 @@ declare(strict_types=1);
 
 function db(): PDO
 {
-    static $pdo = null;
-    if ($pdo) {
-        return $pdo;
-    }
+    return $GLOBALS['mq_db'] ??= db_connect();
+}
 
+/* Closes the connection (the console needs this to replace / delete the database file) */
+function db_close(): void
+{
+    $GLOBALS['mq_db'] = null;
+    gc_collect_cycles();
+}
+
+function db_connect(): PDO
+{
     $path = (string) config('db_path');
     protected_dir(dirname($path));
 

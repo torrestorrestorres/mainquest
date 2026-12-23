@@ -26,7 +26,11 @@ RewriteRule ^events/([a-z0-9-]+)/kalender\.ics$ event-ics.php?slug=$1 [L,QSA]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 RewriteRule ^robots\.txt$ robots.php [L]
 RewriteRule ^kontakt/?$ kontakt.php [L,QSA]
+RewriteRule ^collabs/?$ collabs.php [L,QSA]
 RewriteRule ^(impressum|datenschutz)/?$ page.php?slug=$1 [L,QSA]
+# secret pitch deck links (app/pitch_decks.php)
+RewriteRule ^pitch/([a-f0-9]{24})/?$ pitch.php?token=$1 [L]
+RewriteRule ^pitch/([a-f0-9]{24})/download/?$ pitch.php?token=$1&download=1 [L]
 
 # security headers for all files (pages additionally get a Content-Security-Policy from PHP, app/security.php)
 <IfModule mod_headers.c>

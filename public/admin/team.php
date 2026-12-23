@@ -52,7 +52,7 @@ if (!$id) {
 
 // ---------- edit / new ----------
 $errors = [];
-$input = $member ?? ['name' => '', 'role' => '', 'image' => null, 'image_alt' => '', 'shape' => '1', 'back_text' => '', 'is_visible' => 1];
+$input = $member ?? ['name' => '', 'role' => '', 'image' => null, 'image_alt' => '', 'shape' => '1', 'tagline' => '', 'back_text' => '', 'is_visible' => 1];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
@@ -61,6 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'role' => trim($_POST['role'] ?? ''),
         'image_alt' => trim($_POST['image_alt'] ?? ''),
         'shape' => array_key_exists($_POST['shape'] ?? '', TEAM_SHAPES) ? $_POST['shape'] : '',
+        'tagline' => trim($_POST['tagline'] ?? ''),
         'back_text' => trim($_POST['back_text'] ?? ''),
         'is_visible' => isset($_POST['is_visible']) ? 1 : 0,
     ]);
@@ -115,6 +116,9 @@ view('admin/head', ['title' => $title, 'user' => $user, 'section' => 'team']);
                 <input type="text" name="role" value="<?= e($input['role']) ?>" maxlength="80" placeholder="z. B. Creative Designer">
             </label>
         </div>
+        <label class="field">Slogan <small>(unten auf der Karte. *Wort* = braun hervorgehoben, z. B. „*Tutorials* skippen.“ Max. 60 Zeichen)</small>
+            <input type="text" name="tagline" value="<?= e($input['tagline']) ?>" maxlength="60">
+        </label>
         <label class="field">Text auf der Rückseite <small>(erscheint beim Umdrehen des Fotos. Leer = Foto lässt sich nicht umdrehen. Max. 220 Zeichen)</small>
             <textarea name="back_text" rows="3" maxlength="220"><?= e($input['back_text']) ?></textarea>
         </label>

@@ -92,7 +92,16 @@ Font sizes use clamp(min, fluid, max):
     /* page transitions (only without "reduce motion") */
     --page-transition-duration: 350ms;
     --page-transition-offset: 24px;
-    --page-morph-duration: 550ms;
+    /* event photo growing into the detail hero: slow start + soft landing */
+    --page-morph-duration: 700ms;
+    --page-morph-ease: cubic-bezier(0.65, 0, 0.25, 1);
+    /* texts sliding in when scrolled into view (data-reveal) */
+    --reveal-duration: 900ms;
+    --reveal-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --reveal-distance: 80px;
+    --reveal-distance-up: 40px;
+    /* after the morph: blur + darkening of the hero photo fade in */
+    --hero-settle-duration: 600ms;
 
     /* ---------- Components ---------- */
 
@@ -162,9 +171,13 @@ Font sizes use clamp(min, fluid, max):
     --faq-panel-border: rgba(255, 255, 255, 0.1);
     --faq-panel-text-width: 560px;
 
-    /* team */
-    --team-columns: 3;
-    --team-gap: var(--space-xl);
+    /* team: one row of portrait cards, scrolls sideways when they don't fit */
+    --team-gap: var(--space-s);
+    --team-card-min: 200px;
+    --team-card-max: 300px;
+    --team-card-ratio: 250 / 455;
+    --team-card-border: rgba(17, 26, 25, 0.35);
+    --team-card-background: #FFFFFF;
     /* tilt-in when scrolled into view */
     --team-reveal-duration: 700ms;
     --team-reveal-angle: 6deg;
@@ -175,13 +188,10 @@ Font sizes use clamp(min, fluid, max):
     --team-flip-duration: 700ms;
     --team-hint-wiggle-angle: 18deg;
     --team-hint-hover-rotation: 180deg;
-    /* photos with a shape (admin) all get this width, cut-out PNGs keep their size up to the max */
-    --team-photo-width: 380px;
-    --team-photo-max-width: 440px;
     --team-back-background: var(--background-dark);
     --team-back-padding: 18%;
-    --team-hint-size: 40px;
-    --team-hint-offset: 10%;
+    --team-hint-size: 11cqi;
+    --team-hint-offset: 6%;
 
     /* ---------- Sub pages ---------- */
 
@@ -210,6 +220,25 @@ Font sizes use clamp(min, fluid, max):
 
     /* event detail page */
     --event-body-width: 760px;
+
+    /* collabs page (/collabs) */
+    --collabs-radius: 20px;
+    --collabs-heading-width: 900px;
+    /* image of a text + image block: share of the page width, bleeds to the page edge */
+    --collabs-image-width: 44%;
+    --collabs-image-ratio: 637 / 422;
+    --collabs-text-width: 560px;
+    --collabs-feature-gap: clamp(64px, 9vw, 130px);
+    /* slide-in of the block images while scrolling (browsers with scroll-driven animations) */
+    --collabs-slide-distance: 10%;
+    --collabs-content-width: 1140px;
+    /* collage: big word behind 5 images, positions in % of the collage (see styles.css) */
+    --stage-ratio: 758 / 285;
+    --stage-word-size: clamp(64px, 15vw, 230px);
+    --stage-hover-scale: 1.04;
+    /* round dark button with brown arrow box */
+    --pill-icon-width: 84px;
+    --pill-icon-height: 52px;
 }
 
 .highlighted{

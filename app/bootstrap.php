@@ -39,9 +39,12 @@ require APP_PATH . '/mail.php';
 require APP_PATH . '/images.php';
 require APP_PATH . '/settings.php';
 require APP_PATH . '/contact.php';
+require APP_PATH . '/pitch_decks.php';
 require APP_PATH . '/content.php';
 require APP_PATH . '/seo.php';
+require APP_PATH . '/page_content.php';
 require APP_PATH . '/home.php';
+require APP_PATH . '/collabs.php';
 
 function config(string $key): mixed
 {

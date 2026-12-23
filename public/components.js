@@ -12,7 +12,7 @@ Each component renders once from its attributes + inner content.
     <mq-carousel start="center"> images </mq-carousel>
     <mq-stat value="30+" heading="Title"> text </mq-stat>
     <mq-faq-item heading="Question" open> answer </mq-faq-item>
-    <mq-team-member name="Name" role="Role" img="path.png" shape="1"> text on the back (optional) </mq-team-member>
+    <mq-team-member name="Name" role="Role" tagline="*Word* text" img="path.png" shape="1"> text on the back (optional) </mq-team-member>
     <mq-nav></mq-nav>   (links: NAV_LINKS below)
     <mq-nav-toggle controls="nav-links"></mq-nav-toggle>
     <mq-event-card img date location category heading link link-label morph> text </mq-event-card>
@@ -247,7 +247,7 @@ class MqFaqItem extends MqElement {
     }
 }
 
-/* Team card: name, image, role.
+/* Team card: role + name on top, slanted photo in the middle, slogan + "approved." at the bottom.
    With inner content the image becomes a button: click / tap flips it, the back shows the content
    (same silhouette as the photo). A small icon that wiggles once shows that it can be flipped.
    Tilts into place when scrolled into view (--i = position, used for the stagger in CSS).
@@ -289,11 +289,21 @@ class MqTeamMember extends MqElement {
                <p class="visually-hidden">${content}</p>`
             : `<div class="team-flip">${faces}</div>`;
 
+        // slogan: *word* = highlighted (same rule as the rich texts in app/home.php)
+        const tagline = escapeHtml(this.getAttribute("tagline") ?? "")
+            .replace(/\*(.+?)\*/g, '<span class="highlighted">$1</span>');
+
         return `
             <div class="team-card">
-                <h3 class="team-name">${escapeHtml(name)}</h3>
-                ${media}
-                <p class="team-role">${this.attr("role")}</p>
+                <div class="team-head">
+                    <p class="team-role">${this.attr("role")}</p>
+                    <h3 class="team-name">${escapeHtml(name)}</h3>
+                </div>
+                <div class="team-media">${media}</div>
+                <div class="team-foot">
+                    <p class="team-tagline">${tagline}</p>
+                    <span class="team-approved"><img src="/imgs/q-icon-dark.svg" alt="" width="114" height="111">approved.</span>
+                </div>
             </div>
         `;
     }
@@ -337,10 +347,8 @@ class MqTeamMember extends MqElement {
    On the landing page, links to its sections become plain anchors (/#team -> #team).
    The link of the current page (or its sub pages, /events/…) gets aria-current="page". */
 const NAV_LINKS = [
-    { label: "Next Quest", href: "/#whatIs" },
-    { label: "Für Creator", href: "#" },
     { label: "Unsere Events", href: "/events", badge: "!" },
-    { label: "Für Brands", href: "#" },
+    { label: "Collabs", href: "/collabs" },
     { label: "Über Uns", href: "/#team" },
     { label: "Kontakt", href: "/kontakt" },
 ];
@@ -373,6 +381,8 @@ class MqNav extends MqElement {
 
 /* Event card: image, category, date + location, heading, short text, link.
    date as ISO (2025-10-31) -> shown as 31.10.2025. External links open in a new tab.
+   The whole card is clickable: the heading is the link, its ::after covers the card (styles.css).
+   The "Zum Recap" arrow is only the visible hint (hidden for screen readers, they get the heading link).
    Fades in when scrolled into view (--i = position, used for the stagger in CSS). */
 class MqEventCard extends MqElement {
     render(content) {
@@ -382,6 +392,8 @@ class MqEventCard extends MqElement {
         const link = this.getAttribute("link");
         const external = /^https?:\/\//.test(link ?? "");
 
+        const target = external ? ' target="_blank" rel="noopener"' : "";
+
         const meta = [
             date && `<time datetime="${escapeHtml(date)}">${formatDate(date)}</time>`,
             this.getAttribute("location") && this.attr("location"),
@@ -389,19 +401,19 @@ class MqEventCard extends MqElement {
 
         return `
             <article class="event-card">
-                <div class="event-media"${this.getAttribute("morph") ? ` data-morph="${this.attr("morph")}"` : ""}>
-                    <img class="event-image" src="${this.attr("img")}" alt="${this.attr("alt")}" loading="lazy">
+                <div class="event-media">
+                    <img class="event-image" src="${this.attr("img")}" alt="${this.attr("alt")}" loading="lazy"${this.getAttribute("morph") ? ` data-morph="${this.attr("morph")}"` : ""}>
                     ${category ? `<span class="event-category">${escapeHtml(category)}</span>` : ""}
                 </div>
                 ${meta ? `<p class="event-meta">${meta}</p>` : ""}
-                <h3 class="event-title">${escapeHtml(heading)}</h3>
+                <h3 class="event-title">${link
+                    ? `<a class="event-card-link" href="${escapeHtml(link)}"${target}>${escapeHtml(heading)}</a>`
+                    : escapeHtml(heading)}</h3>
                 ${content ? `<p class="event-text">${content}</p>` : ""}
                 ${link ? `
-                    <a class="link-arrow link-arrow--small dashed-line" href="${escapeHtml(link)}"
-                       ${external ? 'target="_blank" rel="noopener"' : ""}>
-                        <span aria-hidden="true">→</span> ${this.attr("link-label", "Zum Recap")}
-                        <span class="visually-hidden">: ${escapeHtml(heading)}</span>
-                    </a>` : ""}
+                    <span class="link-arrow link-arrow--small dashed-line" aria-hidden="true">
+                        <span>→</span> ${this.attr("link-label", "Zum Recap")}
+                    </span>` : ""}
             </article>
         `;
     }

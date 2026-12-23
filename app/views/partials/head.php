@@ -5,11 +5,13 @@
  * @var string|null $description  text for Google / share previews
  * @var string|null $image        URL path of the share image
  * @var array|null  $structured   structured data for Google (see app/seo.php)
+ * @var bool|null   $noindex      true = never in search engines (e.g. secret pitch deck links)
  */
 $pageTitle = isset($title) && $title !== '' ? "{$title} · Main Quest" : 'Main Quest';
-$description ??= 'MainQuest steht für kreative Konzepte, außergewöhnliche Experiences und Events für Creator und Communities.';
+$description ??= 'MainQuest ist angetreten, um mit Brands und Creators eine bessere, wertgestützte deutsche Social Media Szene zu etablieren.';
 $image ??= '/imgs/vibes/header-web.jpg';
 $structured ??= null;
+$noindex ??= false;
 // canonical = the address without ?parameters, so Google doesn't count variants as duplicates
 $canonical = absolute_url(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
 ?>
@@ -20,7 +22,7 @@ $canonical = absolute_url(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($pageTitle) ?></title>
     <meta name="description" content="<?= e($description) ?>">
-<?php if (config('env') !== 'live'): ?>
+<?php if (config('env') !== 'live' || $noindex): ?>
     <meta name="robots" content="noindex, nofollow">
 <?php endif; ?>
 

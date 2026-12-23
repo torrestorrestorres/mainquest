@@ -54,4 +54,8 @@ jobs:
             static/**
             router.php
             README.md
+            scripts/**
+            console.cmd
+            start.vbs
+            stop.vbs
             public/imgs/vibes/header.jpg

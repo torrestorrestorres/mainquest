@@ -14,12 +14,21 @@ foreach (events_all() as $event) {
     }
 }
 
+// reminder: standard test accounts (php console.php test:users) still exist
+$testUsers = config('env') === 'live' ? [] : array_filter(array_column(TEST_USERS, 'email'), 'user_find_by_email');
+
 view('admin/head', ['title' => 'Events', 'user' => $user, 'section' => 'events']);
 ?>
 <div class="admin-toolbar">
     <h1>Events</h1>
     <a class="btn btn--primary" href="/admin/event.php">+ Neues Event</a>
 </div>
+
+<?php if ($testUsers): ?>
+<div class="flash flash--warning" role="status">
+    <p>Testzugänge vorhanden (<?= e(implode(', ', $testUsers)) ?>). Nach dem Testen löschen mit <code>php console.php test:clean</code>.</p>
+</div>
+<?php endif; ?>
 
 <?php foreach (['Anstehend' => $upcoming, 'Vergangen' => $past] as $heading => $events): ?>
 <section class="admin-section">

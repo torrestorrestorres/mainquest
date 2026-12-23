@@ -137,7 +137,7 @@ Nur per **POST mit CSRF-Token**. Ein einfacher Link könnte sonst von fremden Se
 
 | Rolle | Darf |
 |---|---|
-| `editor` | Events, Startseiten-Texte, Anfragen, Team, FAQ, Partner |
+| `editor` | Events, Startseite + Collabs (Texte und Bilder), Anfragen, Team, FAQ, Partner |
 | `admin` | alles vom Editor **plus** Seiten (Impressum/Datenschutz), Benutzer, Einstellungen, Fehlerprotokoll |
 
 Die Rolle steht in `users.role`, die Datenbank lässt nur diese zwei Werte zu (`CHECK (role IN ('admin','editor'))`).

@@ -323,11 +323,14 @@ mq-nav-toggle {
     min-height: var(--hero-min-height);
     margin-top: 0;
     padding: var(--hero-padding-top) var(--gutter) var(--space-2xl);
+    /* dark under the photo: while an event photo grows into the hero (page transition), the hero is already dark */
+    background-color: var(--background-dark);
     color: var(--text-color-light);
 }
 
 /* blurred + darkened background image */
-#hero::before {
+#hero::before,
+.hero-media::before {
     content: "";
     position: absolute;
     inset: calc(var(--hero-blur) * -3);
@@ -335,6 +338,20 @@ mq-nav-toggle {
     background: var(--hero-image) center / cover no-repeat;
     filter: blur(var(--hero-blur)) brightness(var(--hero-brightness));
     animation: hero-zoom var(--hero-zoom-duration) ease-in-out infinite alternate;
+    transition: filter var(--hero-settle-duration) ease;
+}
+
+/* event pages: the image is its own layer, so the page transition can grow exactly this layer
+   out of the clicked card (transitions.js). Clipped to the hero, blur edges stay outside */
+.hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+}
+
+#hero:has(> .hero-media)::before {
+    content: none;
 }
 
 @keyframes hero-zoom {
@@ -357,6 +374,7 @@ mq-nav-toggle {
     );
     background: color-mix(in srgb, var(--background-dark) var(--hero-overlay-opacity), transparent);
     backdrop-filter: blur(var(--hero-overlay-blur));
+    transition: opacity var(--hero-settle-duration) ease;
 }
 
 .hero-content {
@@ -517,16 +535,19 @@ mq-marquee:hover .marquee-group {
     transition: transform var(--transition);
 }
 
-.link-arrow:hover {
+.link-arrow:hover,
+.event-card:hover .link-arrow {
     color: var(--text-color-accent);
 }
 
 /* arrow nudges forward, dashes start to march */
-.link-arrow:hover > span {
+.link-arrow:hover > span,
+.event-card:hover .link-arrow > span {
     transform: translateX(4px);
 }
 
-.link-arrow:hover::after {
+.link-arrow:hover::after,
+.event-card:hover .link-arrow::after {
     animation: dash-march 600ms linear infinite;
 }
 
@@ -771,6 +792,15 @@ mq-faq-item {
         position: relative;
     }
 
+    /* the questions decide the height of the section, not the photo:
+       contain: size -> the image's own height is ignored, it just fills the right half (cover) */
+    .faq-image {
+        /* also ignore the width/height attributes (they set a fallback aspect-ratio) */
+        height: auto;
+        aspect-ratio: auto;
+        contain: size;
+    }
+
     .faq-answer {
         position: absolute;
         inset: 0 0 0 var(--faq-panel-start);
@@ -820,34 +850,140 @@ mq-faq-item {
 #team {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3xl);
+    gap: var(--space-s);
+}
+
+#team > h2 {
     padding-inline: var(--gutter);
 }
 
+/* one row of portrait cards (intro card + one per person). --team-count is set in index.php:
+   the cards share the width, but never get narrower than --team-card-min -> then the row scrolls sideways */
 .team-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(
+        var(--team-card-min),
+        (100% - (var(--team-count, 5) - 1) * var(--team-gap)) / var(--team-count, 5),
+        var(--team-card-max));
+    justify-content: safe center;
+    gap: var(--team-gap);
+    /* room for the tilt-in + hover glow, the row itself only scrolls sideways */
+    padding: var(--space-l) var(--gutter);
+    overflow: auto hidden;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: thin;
+}
+
+.team-grid > * {
+    scroll-snap-align: start;
+}
+
+/* first card: city photo with logo + "Das Team" */
+.team-intro {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
     justify-content: center;
-    gap: var(--space-2xl) var(--team-gap);
+    gap: 4cqi;
+    /* no aspect-ratio: stretches to the height of the cards in the row */
+    container-type: inline-size;
+    border: 1px solid var(--team-card-border);
+    background: var(--background-dark);
+    color: var(--text-color-light);
+}
+
+/* photo from the admin (Startseite), slightly darkened so the white logo stays readable */
+.team-intro-photo {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.75);
+}
+
+.team-intro-logo {
+    width: 34cqi;
+    height: auto;
+}
+
+.team-intro p {
+    font-size: 8cqi;
+    font-weight: var(--font-weight-medium);
 }
 
 mq-team-member {
-    flex: 0 1 calc((100% - (var(--team-columns) - 1) * var(--team-gap)) / var(--team-columns));
     display: flex;
-    justify-content: center;
 }
 
+/* sizes inside the card scale with the card width (cqi = 1% of it), like in the design */
 .team-card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
-    width: fit-content;
-    max-width: 100%;
+    width: 100%;
+    aspect-ratio: var(--team-card-ratio);
+    container-type: inline-size;
+    border: 1px solid var(--team-card-border);
+    background: var(--team-card-background);
+    color: var(--text-color-dark);
     transition:
         opacity var(--team-reveal-duration) var(--ease-out),
         transform var(--team-reveal-duration) var(--ease-out);
-    /* stagger per column: cards in the same row come in one after another */
-    transition-delay: calc(mod(var(--i, 0), var(--team-columns)) * var(--team-reveal-stagger));
+    /* cards come in one after another */
+    transition-delay: calc(var(--i, 0) * var(--team-reveal-stagger));
+}
+
+.team-head {
+    padding: 9cqi 8cqi 0;
+}
+
+.team-role {
+    font-size: 4.4cqi;
+    font-weight: var(--font-weight-medium);
+}
+
+.team-name {
+    font-size: 12cqi;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+}
+
+/* photo: full card width (bleeds to the edges), centered in the free space */
+.team-media {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-block: 5cqi;
+}
+
+.team-foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 4cqi;
+    padding: 0 4cqi 5cqi 4cqi;
+    font-size: 4.4cqi;
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+}
+
+.team-approved {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1cqi;
+    flex-shrink: 0;
+}
+
+.team-approved img {
+    width: 11cqi;
+    height: auto;
 }
 
 /* tilt-in: hidden + rotated until visible (class set in components.js), alternating direction */
@@ -864,9 +1000,7 @@ mq-team-member:nth-child(even):not(.is-visible) .team-card {
 .team-flip {
     position: relative;
     display: block;
-    /* as wide as the photo, not the card (the role text can be wider) -> icon sits on the photo */
-    align-self: flex-start;
-    width: fit-content;
+    width: 100%;
     padding: 0;
     border: 0;
     background: none;
@@ -908,15 +1042,15 @@ mq-team-member.is-flipped .team-flip-inner {
     display: block;
 }
 
-/* uploaded photos can be big -> limited, cut-out PNGs keep their own (smaller) size */
+/* photo always spans the card width */
 .team-image {
-    max-width: min(100%, var(--team-photo-max-width));
+    width: 100%;
+    height: auto;
 }
 
-/* photos with a shape from the admin: same width, ratio + slanted outline of the shape.
+/* photos with a shape from the admin: ratio + slanted outline of the shape.
    clip-path sits on the photo, the glow (filter) one level above -> glow follows the shape */
 mq-team-member.team-shaped .team-image {
-    width: var(--team-photo-width);
     aspect-ratio: var(--team-shape-ratio);
     object-fit: cover;
     clip-path: var(--team-shape);
@@ -990,6 +1124,11 @@ mq-team-member.is-flipped .team-face {
     transition: transform var(--transition-slow);
 }
 
+.team-flip-hint svg {
+    width: 55%;
+    height: 55%;
+}
+
 @media (hover: hover) {
     button.team-flip:hover .team-flip-hint {
         transform: rotate(var(--team-hint-hover-rotation)) scale(1.1);
@@ -999,7 +1138,7 @@ mq-team-member.is-flipped .team-face {
 /* the flip icon wiggles once after the tilt-in: shows that the card can be turned */
 mq-team-member.is-visible:not(.has-interacted) .team-flip-hint {
     animation: team-hint-wiggle 900ms ease-in-out backwards;
-    animation-delay: calc(var(--team-reveal-duration) + mod(var(--i, 0), var(--team-columns)) * var(--team-reveal-stagger) + 200ms);
+    animation-delay: calc(var(--team-reveal-duration) + var(--i, 0) * var(--team-reveal-stagger) + 200ms);
 }
 
 @keyframes team-hint-wiggle {
@@ -1021,17 +1160,6 @@ mq-team-member.is-visible:not(.has-interacted) .team-flip-hint {
     75% {
         transform: rotate(calc(var(--team-hint-wiggle-angle) * -0.2));
     }
-}
-
-.team-name {
-    padding-inline: var(--space-m);
-    font-size: var(--font-size-medium);
-    font-weight: var(--font-weight-bold);
-}
-
-.team-role {
-    padding-inline: var(--space-m);
-    font-size: var(--font-size-lead);
 }
 
 /* ========== Sub pages: split section (text + image, dark) ========== */
@@ -1064,6 +1192,11 @@ mq-team-member.is-visible:not(.has-interacted) .team-flip-hint {
     min-width: 0;
     aspect-ratio: var(--split-image-ratio);
     object-fit: cover;
+}
+
+/* the link around the image doesn't take part in the layout, the image stays the flex item */
+.split-image-link {
+    display: contents;
 }
 
 /* ========== Sub pages: events (mq-event-card, mq-event-filter) ========== */
@@ -1149,6 +1282,7 @@ mq-event-card[hidden] {
 }
 
 .event-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
@@ -1183,6 +1317,7 @@ mq-event-card:not(.is-visible) .event-card {
     width: 100%;
     aspect-ratio: var(--event-image-ratio);
     object-fit: cover;
+    border-radius: var(--event-image-radius);
     transition: transform var(--transition-slow);
 }
 
@@ -1223,6 +1358,39 @@ mq-event-card:not(.is-visible) .event-card {
 .event-card .link-arrow {
     align-self: flex-start;
     margin-top: var(--space-xs);
+}
+
+/* the whole card is clickable: the heading link stretches over the card (image, text, arrow) */
+.event-card-link {
+    color: inherit;
+}
+
+.event-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.event-card-link:focus-visible {
+    outline: none;
+}
+
+.event-card:has(.event-card-link:focus-visible) {
+    outline: 2px solid var(--text-color-accent);
+    outline-offset: 8px;
+    border-radius: var(--event-image-radius);
+}
+
+/* hovering the card = hovering the link: title + arrow react like a link */
+@media (hover: hover) {
+    .event-card:hover .event-title {
+        color: var(--text-color-accent);
+    }
+}
+
+.event-title {
+    transition: color var(--transition);
 }
 
 /* ========== Sub pages: event detail ========== */
@@ -1599,6 +1767,17 @@ button.button {
     opacity: 0.6;
 }
 
+/* ========== Sub pages: pitch deck download (/pitch/<token>, only via secret link) ========== */
+
+.pitch-form {
+    max-width: var(--text-page-width);
+}
+
+.pitch-form .button,
+.pitch-download {
+    align-self: flex-start;
+}
+
 /* ========== Footer ========== */
 
 /* one slim bar: logo + copyright left, social media + legal pages right (wraps on phones) */
@@ -1963,16 +2142,105 @@ button.button {
     }
 }
 
-/* event image grows into the detail hero (name set in effects.js) */
+/* event photo grows into the image layer of the detail hero and back (name set in transitions.js) */
 ::view-transition-group(event-morph) {
     animation-duration: var(--page-morph-duration);
-    animation-timing-function: var(--ease-out);
+    animation-timing-function: var(--page-morph-ease);
 }
 
+/* both snapshots fill the growing box like a photo (crop instead of stretch).
+   overflow: clip -> the cropped parts must not paint outside the box (snapshots allow that by default) */
 ::view-transition-old(event-morph),
 ::view-transition-new(event-morph) {
     height: 100%;
     object-fit: cover;
+    overflow: clip;
+}
+
+/* card photo and hero photo are the same picture: swap them in the middle of the flight.
+   plus-lighter: the two half-transparent pictures add up to a solid one (no see-through dip) */
+::view-transition-image-pair(event-morph) {
+    isolation: isolate;
+}
+
+::view-transition-old(event-morph) {
+    animation: morph-swap-out var(--page-morph-duration) linear both;
+    mix-blend-mode: plus-lighter;
+}
+
+::view-transition-new(event-morph) {
+    animation: morph-swap-in var(--page-morph-duration) linear both;
+    mix-blend-mode: plus-lighter;
+}
+
+@keyframes morph-swap-out {
+    0%, 25% { opacity: 1; }
+    75%, 100% { opacity: 0; }
+}
+
+@keyframes morph-swap-in {
+    0%, 25% { opacity: 0; }
+    75%, 100% { opacity: 1; }
+}
+
+/* the hero texts are their own layers above the flying photo (otherwise they would be hidden under it).
+   Once the photo is nearly there they slide in from their side: title + infos from the left, button from the right */
+#hero:has(> .hero-media) > .hero-content {
+    view-transition-name: hero-content;
+}
+
+#hero:has(> .hero-media) > .hero-footer > .hero-text {
+    view-transition-name: hero-meta;
+}
+
+#hero:has(> .hero-media) > .hero-footer > .button {
+    view-transition-name: hero-action;
+}
+
+::view-transition-new(hero-content),
+::view-transition-new(hero-meta) {
+    --reveal-from: calc(var(--reveal-distance) * -1) 0;
+}
+
+::view-transition-new(hero-action) {
+    --reveal-from: var(--reveal-distance) 0;
+}
+
+::view-transition-new(hero-content),
+::view-transition-new(hero-meta),
+::view-transition-new(hero-action) {
+    animation: reveal-in var(--reveal-duration) var(--reveal-ease) both;
+    animation-delay: calc(var(--page-morph-duration) * 0.5);
+}
+
+/* infos + button come a moment after the title */
+::view-transition-new(hero-meta),
+::view-transition-new(hero-action) {
+    animation-delay: calc(var(--page-morph-duration) * 0.5 + 120ms);
+}
+
+::view-transition-old(hero-content),
+::view-transition-old(hero-meta),
+::view-transition-old(hero-action) {
+    animation: page-out var(--page-transition-duration) var(--ease-out) both;
+}
+
+/* while the photo flies (classes from transitions.js) the hero photo looks like the card: sharp, no overlay.
+   Afterwards blur, darkening and overlay fade in (transition on .hero-media::before / #hero::after) */
+.morph-in .hero-media::before,
+.morph-out .hero-media::before {
+    filter: none;
+}
+
+.morph-in #hero:has(> .hero-media)::after,
+.morph-out #hero:has(> .hero-media)::after {
+    opacity: 0;
+}
+
+/* leaving: switch at once, the snapshot of the old page is taken right away */
+.morph-out .hero-media::before,
+.morph-out #hero:has(> .hero-media)::after {
+    transition: none;
 }
 
 /* ========== Reduced motion ========== */
@@ -1986,6 +2254,7 @@ button.button {
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         transition-delay: 0s !important;
+        animation-delay: 0s !important;
     }
 
     html {
@@ -1993,11 +2262,258 @@ button.button {
     }
 }
 
+/* ========== Collabs page (/collabs, for brands + creators) ========== */
+
+/* brown "<" / ">" around headings (decorative, hidden for screen readers) */
+.bracket {
+    color: var(--text-color-accent);
+}
+
+.collabs-heading {
+    padding-inline: var(--gutter);
+    text-align: center;
+}
+
+.collabs-heading h2 {
+    max-width: var(--collabs-heading-width);
+    margin-inline: auto;
+}
+
+/* text + image blocks, image alternates right / left and bleeds to the page edge */
+.collabs-features {
+    display: flex;
+    flex-direction: column;
+    gap: var(--collabs-feature-gap);
+    /* the sliding images must not cause a horizontal scrollbar */
+    overflow-x: clip;
+}
+
+.collabs-feature {
+    display: grid;
+    grid-template-columns: 1fr var(--collabs-image-width);
+    align-items: center;
+    gap: var(--space-xl);
+}
+
+.collabs-feature--reverse {
+    grid-template-columns: var(--collabs-image-width) 1fr;
+}
+
+.collabs-feature-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-m);
+    justify-self: center;
+    max-width: var(--collabs-text-width);
+    padding-inline: var(--gutter);
+    font-size: var(--font-size-lead);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-text);
+}
+
+.collabs-feature-text h2 {
+    line-height: var(--line-height-tight);
+}
+
+.collabs-feature-image {
+    --slide-from: var(--collabs-slide-distance);
+
+    width: 100%;
+    aspect-ratio: var(--collabs-image-ratio);
+    object-fit: cover;
+    border-radius: var(--collabs-radius) 0 0 var(--collabs-radius);
+}
+
+.collabs-feature--reverse .collabs-feature-image {
+    --slide-from: calc(var(--collabs-slide-distance) * -1);
+
+    order: -1;
+    border-radius: 0 var(--collabs-radius) var(--collabs-radius) 0;
+}
+
+/* Main Stage: big word, images scattered on top of it */
+#collabs-stage {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xl);
+    overflow-x: clip;
+}
+
+.stage-collage {
+    position: relative;
+    aspect-ratio: var(--stage-ratio);
+}
+
+.stage-word {
+    position: absolute;
+    top: 57%;
+    left: -0.5%;
+    /* transform, not translate: translate is used by the slide-in (data-reveal) */
+    transform: translateY(-50%);
+    font-size: var(--stage-word-size);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: var(--text-color-dark);
+}
+
+.stage-image {
+    position: absolute;
+    z-index: 1;
+    object-fit: cover;
+    border-radius: var(--collabs-radius);
+    transition: scale var(--transition-slow);
+}
+
+@media (hover: hover) {
+    .stage-image:hover {
+        z-index: 2;
+        scale: var(--stage-hover-scale);
+    }
+}
+
+/* positions from the design (% of the collage), 1 and 5 are cut off by the page edge */
+.stage-image--1 { left: -4%;    top: 26%;   width: 7.5%;  height: 56%; }
+.stage-image--2 { left: 4.6%;   top: 7%;    width: 20.7%; height: 37%; }
+.stage-image--3 { left: 26.6%;  top: 21.7%; width: 18.5%; height: 74%; }
+.stage-image--4 { left: 46.3%;  top: 0;     width: 19.3%; height: 76.5%; }
+.stage-image--5 { left: 66.9%;  top: 38.6%; width: 35%;   height: 61.4%; }
+
+.stage-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-xl);
+    width: min(100% - 2 * var(--gutter), var(--collabs-content-width));
+    margin-inline: auto;
+}
+
+.stage-text {
+    flex: 1 1 420px;
+    max-width: 760px;
+    font-size: var(--font-size-lead);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-text);
+}
+
+.stage-text .highlighted {
+    font-weight: var(--font-weight-semibold);
+}
+
+/* round dark button, brown box with arrow on the left */
+.pill-button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-l);
+    padding: 6px var(--space-xl) 6px 6px;
+    border-radius: 999px;
+    background: var(--background-dark);
+    color: color-mix(in srgb, var(--text-color-light) 70%, transparent);
+    font-size: var(--font-size-text);
+    transition: color var(--transition), transform var(--transition);
+}
+
+.pill-button-icon {
+    display: grid;
+    place-items: center;
+    width: var(--pill-icon-width);
+    height: var(--pill-icon-height);
+    border-radius: 999px;
+    background: var(--text-color-accent);
+    color: var(--text-color-light);
+    font-size: var(--font-size-large);
+    transition: padding var(--transition);
+}
+
+.pill-button:hover,
+.pill-button:focus-visible {
+    color: var(--text-color-light);
+}
+
+/* arrow nudges to the right */
+.pill-button:hover .pill-button-icon,
+.pill-button:focus-visible .pill-button-icon {
+    padding-left: 12px;
+}
+
+.pill-button:active {
+    transform: scale(0.96);
+}
+
+.pill-button:focus-visible {
+    outline: 2px solid var(--text-color-accent);
+    outline-offset: 4px;
+}
+
+/* while scrolling: block images slide in from their page edge, collage images rise one after another.
+   Browsers without scroll-driven animations simply show everything */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .collabs-feature-image {
+            animation: collabs-slide-in linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 90%;
+        }
+
+        .stage-image {
+            animation: stage-rise linear both;
+            animation-timeline: view();
+            animation-range: entry calc(var(--i, 0) * 6%) entry calc(60% + var(--i, 0) * 6%);
+        }
+    }
+}
+
+@keyframes collabs-slide-in {
+    from {
+        opacity: 0;
+        translate: var(--slide-from) 0;
+    }
+}
+
+@keyframes stage-rise {
+    from {
+        opacity: 0;
+        translate: 0 30%;
+    }
+}
+
+/* ========== Scroll reveal (data-reveal, effects.js) ========== */
+
+/* hidden until scrolled into view, then slides in from its side (left / right) or from below (up).
+   Uses the "translate" property, so it doesn't fight with transform (hover, :active) */
+.reveal-ready [data-reveal]:not(.is-revealed) {
+    opacity: 0;
+}
+
+[data-reveal].is-revealed {
+    animation: reveal-in var(--reveal-duration) var(--reveal-ease) var(--reveal-delay, 0ms) both;
+}
+
+[data-reveal="left"] {
+    --reveal-from: calc(var(--reveal-distance) * -1) 0;
+}
+
+[data-reveal="right"] {
+    --reveal-from: var(--reveal-distance) 0;
+}
+
+[data-reveal="up"] {
+    --reveal-from: 0 var(--reveal-distance-up);
+}
+
+@keyframes reveal-in {
+    from {
+        opacity: 0;
+        translate: var(--reveal-from);
+    }
+}
+
 /* ========== Responsive ========== */
 
 @media (max-width: 900px) {
     :root {
-        --team-columns: 2;
         --event-columns: 2;
         --nav-logo-height: 40px;
     }
@@ -2067,13 +2583,44 @@ button.button {
         max-height: 60vh;
         width: 100%;
     }
+
+    /* collabs: image on top (still touching its page edge), text below */
+    .collabs-feature,
+    .collabs-feature--reverse {
+        grid-template-columns: 1fr;
+        gap: var(--space-l);
+    }
+
+    .collabs-feature-image {
+        order: -1;
+        justify-self: end;
+        width: calc(100% - var(--gutter));
+    }
+
+    .collabs-feature--reverse .collabs-feature-image {
+        justify-self: start;
+    }
+
+    .collabs-feature-text {
+        justify-self: start;
+    }
+
+    /* collage gets taller, so the images don't become tiny */
+    #collabs-stage {
+        --stage-ratio: 16 / 10;
+        --stage-word-size: 22vw;
+    }
 }
 
 @media (max-width: 600px) {
     :root {
-        --team-columns: 1;
         --event-columns: 1;
         --label-icon-size: 32px;
+    }
+
+    /* collabs: fixed line breaks of the centered headings only fit on wide screens */
+    .collabs-heading br {
+        display: none;
     }
 
     .logo-and-text {

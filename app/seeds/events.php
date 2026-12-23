@@ -1,18 +1,13 @@
 <?php
 /*
- * Fills an empty database with demo events (placeholders until the admin exists).
- * Run:  php app/cli/seed.php
+ * Demo events (placeholders until real events exist). Only runs on an empty events table.
+ * Run:  php console.php db:seed   (or db:reset --seed)
+ * Returns a short message for the console.
  */
-
-require __DIR__ . '/../bootstrap.php';
-
-if (PHP_SAPI !== 'cli') {
-    exit('CLI only');
-}
 
 $pdo = db();
 if ((int) $pdo->query('SELECT COUNT(*) FROM events')->fetchColumn() > 0) {
-    exit("Database already contains events - nothing to do.\n");
+    return 'Es gibt schon Events – nichts geändert.';
 }
 
 $lorem = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.';
@@ -61,4 +56,4 @@ foreach ($events as [$title, $category, $location, $startsAt, $cover, $alt]) {
 }
 $pdo->commit();
 
-echo count($events) . " demo events created.\n";
+return count($events) . ' Demo-Events angelegt.';

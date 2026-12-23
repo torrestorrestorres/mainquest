@@ -381,6 +381,10 @@ input[type="file"] {
     color: var(--admin-danger);
 }
 
+.flash--warning {
+    border-left-color: var(--text-color-accent);
+}
+
 .copy-field {
     display: flex;
     gap: var(--space-xs);
@@ -729,6 +733,20 @@ input[type="file"] {
     flex: 1 1 280px;
 }
 
+/* image slots of a page (Startseite, Für Brands) */
+.page-image-field + .page-image-field {
+    padding-top: var(--space-m);
+    border-top: 1px solid var(--admin-border);
+}
+
+.page-image-field h3 {
+    font-size: 1rem;
+}
+
+.cover-preview.is-hidden {
+    opacity: 0.3;
+}
+
 .gallery-item {
     display: flex;
     flex-wrap: wrap;
@@ -785,4 +803,11 @@ input[type="file"] {
 .error-log code {
     font-size: var(--font-size-xs);
     overflow-wrap: anywhere;
+}
+
+/* ========== Pitch decks ========== */
+
+.pitch-link {
+    margin-top: var(--space-xs);
+    max-width: 560px;
 }

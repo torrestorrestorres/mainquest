@@ -33,6 +33,15 @@ if (preg_match('#^/events/?$#', $path)) {
     $script = '/robots.php';
 } elseif (preg_match('#^/kontakt/?$#', $path)) {
     $script = '/kontakt.php';
+} elseif (preg_match('#^/collabs/?$#', $path)) {
+    $script = '/collabs.php';
+} elseif (preg_match('#^/pitch/([a-f0-9]{24})(/download)?/?$#', $path, $match)) {
+    // secret pitch deck links (app/pitch_decks.php)
+    $_GET['token'] = $match[1];
+    if (!empty($match[2])) {
+        $_GET['download'] = '1';
+    }
+    $script = '/pitch.php';
 } elseif (preg_match('#^/(impressum|datenschutz)/?$#', $path, $match)) {
     $_GET['slug'] = $match[1];
     $script = '/page.php';
